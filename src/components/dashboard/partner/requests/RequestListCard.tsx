@@ -1,11 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, Locate, Truck } from "lucide-react";
 import type { MovingRequest } from "@/lib/movingRequests";
+import { SuccessModal } from "../SuccessModal";
+import { ResubmitQuoteModal } from "../ResubmitQuoteModal";
+
+type ModalState = "accepted" | "quote-form" | "quote-submitted" | null;
 
 export function RequestListCard({ request }: { request: MovingRequest }) {
   const router = useRouter();
+  const [modal, setModal] = useState<ModalState>(null);
   const showActions = request.status !== "declined";
 
   return (
@@ -64,12 +70,14 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
           <>
             <button
               type="button"
+              onClick={() => setModal("quote-form")}
               className="rounded-full border border-zinc-200 px-5 py-2 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
             >
               Submit Quote
             </button>
             <button
               type="button"
+              onClick={() => setModal("accepted")}
               className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
             >
               Accept
@@ -77,6 +85,29 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
           </>
         )}
       </div>
+
+      {modal === "accepted" && (
+        <SuccessModal
+          title="Moving Order Accepted"
+          description="You've accepted the moving request. The customer has been notified to pay and secure the booking. Once payment is confirmed, the order will be finalized and added to your Moving Tasks for execution."
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === "quote-form" && (
+        <ResubmitQuoteModal
+          onClose={() => setModal(null)}
+          onSubmit={() => setModal("quote-submitted")}
+        />
+      )}
+
+      {modal === "quote-submitted" && (
+        <SuccessModal
+          title="Quote Submitted"
+          description="We've sent an email to the customer about the new quote."
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

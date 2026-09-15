@@ -59,7 +59,7 @@ const ITEMS = [
 
 export function RegisterChecklist() {
   return (
-    <section className="bg-white py-20">
+    <section id="how-it-works" className="bg-white py-20">
       <div className="mx-auto max-w-6xl px-6 lg:px-10">
         <h2 className="text-center text-3xl font-semibold tracking-tight text-zinc-600 sm:text-4xl">
           Everything you need to register, in one spot

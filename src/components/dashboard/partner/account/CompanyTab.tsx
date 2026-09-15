@@ -1,4 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import { Pencil } from "lucide-react";
+import { UpdateCompanyProfileModal } from "./modals/UpdateCompanyProfileModal";
+import { UpdateOperationalInfoModal } from "./modals/UpdateOperationalInfoModal";
+import { SuccessModal } from "../SuccessModal";
 
 const COMPANY_INFO = [
   { label: "Company Name", value: "Delly Moving Company" },
@@ -20,7 +26,11 @@ function Tag({ label }: { label: string }) {
   );
 }
 
+type Modal = "company-form" | "company-success" | "operational-form" | "operational-success" | null;
+
 export function CompanyTab() {
+  const [modal, setModal] = useState<Modal>(null);
+
   return (
     <div>
       <p className="text-lg font-bold text-zinc-900">Company Details</p>
@@ -37,7 +47,12 @@ export function CompanyTab() {
                 <p className="text-xs text-zinc-400">CP7KD28202</p>
               </div>
             </div>
-            <button type="button" aria-label="Edit company" className="text-zinc-400 hover:text-zinc-600">
+            <button
+              type="button"
+              aria-label="Edit company"
+              onClick={() => setModal("company-form")}
+              className="text-zinc-400 hover:text-zinc-600"
+            >
               <Pencil className="size-4" />
             </button>
           </div>
@@ -56,7 +71,12 @@ export function CompanyTab() {
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-100">
           <div className="flex items-start justify-between">
             <p className="text-base font-bold text-zinc-900">Operational Information</p>
-            <button type="button" aria-label="Edit operational information" className="text-zinc-400 hover:text-zinc-600">
+            <button
+              type="button"
+              aria-label="Edit operational information"
+              onClick={() => setModal("operational-form")}
+              className="text-zinc-400 hover:text-zinc-600"
+            >
               <Pencil className="size-4" />
             </button>
           </div>
@@ -93,6 +113,28 @@ export function CompanyTab() {
           </div>
         </div>
       </div>
+
+      {modal === "company-form" && (
+        <UpdateCompanyProfileModal onClose={() => setModal(null)} onSubmit={() => setModal("company-success")} />
+      )}
+      {modal === "company-success" && (
+        <SuccessModal
+          title="Company Profile Updated"
+          description="Your company profile has been successfully updated. A confirmation email will be sent to you shortly."
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === "operational-form" && (
+        <UpdateOperationalInfoModal onClose={() => setModal(null)} onSubmit={() => setModal("operational-success")} />
+      )}
+      {modal === "operational-success" && (
+        <SuccessModal
+          title="Operational Information Updated"
+          description="Your operational information has been successfully updated. A confirmation email will be sent to you shortly."
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

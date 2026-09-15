@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { SuccessModal } from "../SuccessModal";
 
 const REQUIREMENTS = [
   "One Special Character",
@@ -52,6 +53,7 @@ export function PasswordSettingsTab() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showSuccess, setShowSuccess] = useState(false);
 
   return (
     <div>
@@ -62,7 +64,10 @@ export function PasswordSettingsTab() {
 
         <form
           className="mt-5 flex flex-col gap-5"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={(e) => {
+            e.preventDefault();
+            setShowSuccess(true);
+          }}
         >
           <PasswordField
             label="Current Password"
@@ -100,6 +105,14 @@ export function PasswordSettingsTab() {
           </button>
         </form>
       </div>
+
+      {showSuccess && (
+        <SuccessModal
+          title="Password Updated"
+          description="Your password has been successfully updated. You will receive a confirmation email shortly. Please use your new password to log in to your account."
+          onClose={() => setShowSuccess(false)}
+        />
+      )}
     </div>
   );
 }

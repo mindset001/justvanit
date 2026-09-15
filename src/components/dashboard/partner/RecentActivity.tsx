@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Banknote, CheckCircle2, Clock, Star, Truck } from "lucide-react";
 
 export type ActivityItem = {
@@ -54,9 +55,12 @@ export function RecentActivity({ items = DEFAULT_ACTIVITY }: { items?: ActivityI
           <Clock className="size-4.5 text-zinc-400" />
           Recent Activity
         </p>
-        <a href="#" className="text-sm font-medium text-zinc-400 hover:text-zinc-600">
+        <Link
+          href="/partner/dashboard/management"
+          className="text-sm font-medium text-zinc-400 hover:text-zinc-600"
+        >
           View All
-        </a>
+        </Link>
       </div>
 
       <div className="mt-4 flex flex-col divide-y divide-zinc-100">

@@ -22,6 +22,8 @@ import {
 import type { ManagedJob } from "@/lib/movingManagement";
 import { jobNetPayout } from "@/lib/movingManagement";
 import { SuccessModal } from "../SuccessModal";
+import { CancelConfirmModal } from "../CancelConfirmModal";
+import { DeclineOrderModal } from "../DeclineOrderModal";
 
 function money(n: number) {
   return `£${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -53,7 +55,9 @@ function StatusBadge({ status }: { status: ManagedJob["status"] }) {
 }
 
 export function MovingJobDetail({ job }: { job: ManagedJob }) {
-  const [modal, setModal] = useState<"completed" | "cancelled" | null>(null);
+  const [modal, setModal] = useState<
+    "completed" | "cancel-confirm" | "cancel-form" | "cancelled" | null
+  >(null);
   const payout = jobNetPayout(job.payment);
 
   return (
@@ -85,7 +89,7 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setModal("cancelled")}
+              onClick={() => setModal("cancel-confirm")}
               className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
             >
               Cancel Order
@@ -339,9 +343,21 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
 
       {modal === "completed" && (
         <SuccessModal
-          title="Order Marked Completed"
-          description="Great work! This job has been marked as completed and moved to your Completed Jobs. The payout will be released once the customer confirms."
+          title="Moving Order Completed"
+          description="Great job! Your moving order has been successfully completed. Please allow a few minutes, but no more than 24 hours, for the customer to confirm the completion. Once they do, your payout will be transferred to your bank account."
           onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === "cancel-confirm" && (
+        <CancelConfirmModal onClose={() => setModal(null)} onConfirm={() => setModal("cancel-form")} />
+      )}
+
+      {modal === "cancel-form" && (
+        <DeclineOrderModal
+          title="Cancel Order"
+          onClose={() => setModal(null)}
+          onSubmit={() => setModal("cancelled")}
         />
       )}
 

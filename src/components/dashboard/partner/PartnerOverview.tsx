@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarDays, ChevronDown, Sparkles, Truck, Wallet } from "lucide-react";
 import { SetupBanner } from "./SetupBanner";
 import { StatCard } from "./StatCard";
@@ -99,9 +100,12 @@ export function PartnerOverview({
           <div>
             <div className="flex items-center justify-between">
               <p className="text-2xl font-bold text-zinc-900">Job Request</p>
-              <a href="#" className="text-sm font-medium text-zinc-400 hover:text-zinc-600">
+              <Link
+                href="/partner/dashboard/requests"
+                className="text-sm font-medium text-zinc-400 hover:text-zinc-600"
+              >
                 View All
-              </a>
+              </Link>
             </div>
             <div className="mt-4 flex flex-col gap-4">
               {JOB_REQUESTS.map((job, i) => (

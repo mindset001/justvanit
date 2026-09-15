@@ -1,6 +1,7 @@
-import { Headphones } from "lucide-react";
+import Image from "next/image";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { PartnerTopbar } from "./PartnerTopbar";
+import SupportButtonIcon from "../../../../public/images/Button Icon.png";
 
 export function PartnerDashboardShell({
   active,
@@ -21,9 +22,9 @@ export function PartnerDashboardShell({
       <button
         type="button"
         aria-label="Contact support"
-        className="fixed bottom-6 right-6 flex size-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 transition-colors hover:bg-indigo-700"
+        className="fixed bottom-6 right-6 size-20 transition-transform hover:scale-105"
       >
-        <Headphones className="size-5" />
+        <Image src={SupportButtonIcon} alt="" className="size-full" />
       </button>
     </div>
   );

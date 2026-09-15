@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Landmark, Pencil } from "lucide-react";
+import { BankAccountFormModal } from "./modals/BankAccountFormModal";
+import { SuccessModal } from "../SuccessModal";
 
 const BANK_DETAILS = {
   bankName: "HSBC Holdings plc (UK)",
@@ -10,8 +12,12 @@ const BANK_DETAILS = {
   accountNo: "206248262471",
 };
 
+type Modal = "form" | "success" | null;
+
 export function BankInfoTab() {
   const [hasBankDetails, setHasBankDetails] = useState(true);
+  const [modal, setModal] = useState<Modal>(null);
+  const [lastWasAdd, setLastWasAdd] = useState(false);
 
   return (
     <div>
@@ -23,7 +29,7 @@ export function BankInfoTab() {
           <button
             type="button"
             aria-label="Edit bank details"
-            onClick={() => setHasBankDetails((v) => !v)}
+            onClick={() => setModal("form")}
             className="text-zinc-400 hover:text-zinc-600"
           >
             <Pencil className="size-4" />
@@ -59,6 +65,28 @@ export function BankInfoTab() {
           )}
         </div>
       </div>
+
+      {modal === "form" && (
+        <BankAccountFormModal
+          mode={hasBankDetails ? "edit" : "add"}
+          onClose={() => setModal(null)}
+          onSubmit={() => {
+            setLastWasAdd(!hasBankDetails);
+            setHasBankDetails(true);
+            setModal("success");
+          }}
+        />
+      )}
+
+      {modal === "success" && (
+        <SuccessModal
+          title={lastWasAdd ? "Bank Information Added" : "Bank Information Updated"}
+          description={`Your bank details have been successfully ${
+            lastWasAdd ? "added" : "updated"
+          }. A confirmation email will be sent to you shortly.`}
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import type { MovingRequest } from "@/lib/movingRequests";
 import { netPayout } from "@/lib/movingRequests";
 import { SuccessModal } from "../SuccessModal";
 import { ResubmitQuoteModal } from "../ResubmitQuoteModal";
+import { DeclineOrderModal } from "../DeclineOrderModal";
 
 function money(n: number) {
   return `£${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -42,9 +43,9 @@ function StatusBadge({ status }: { status: MovingRequest["status"] }) {
 }
 
 export function MovingRequestDetail({ request }: { request: MovingRequest }) {
-  const [modal, setModal] = useState<"accepted" | "declined" | "quote-form" | "quote-submitted" | null>(
-    null
-  );
+  const [modal, setModal] = useState<
+    "accepted" | "decline-form" | "declined" | "quote-form" | "quote-submitted" | null
+  >(null);
   const payout = netPayout(request.payment);
 
   return (
@@ -77,7 +78,7 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setModal("declined")}
+              onClick={() => setModal("decline-form")}
               className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
             >
               Decline Order
@@ -290,6 +291,10 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
           description="You've accepted the moving request. The customer has been notified to pay and secure the booking. Once payment is confirmed, the order will be finalized and added to your Moving Tasks for execution."
           onClose={() => setModal(null)}
         />
+      )}
+
+      {modal === "decline-form" && (
+        <DeclineOrderModal onClose={() => setModal(null)} onSubmit={() => setModal("declined")} />
       )}
 
       {modal === "declined" && (

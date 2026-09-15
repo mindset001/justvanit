@@ -1,4 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import { Pencil, Timer, Wallet } from "lucide-react";
+import { AvailabilityFormModal } from "./modals/AvailabilityFormModal";
+import { RevenueFormModal } from "./modals/RevenueFormModal";
+import { SuccessModal } from "../SuccessModal";
 
 const DAYS: { label: string; state: "primary" | "selected" | "off" }[] = [
   { label: "Monday", state: "primary" },
@@ -12,7 +18,11 @@ const DAYS: { label: string; state: "primary" | "selected" | "off" }[] = [
 
 const TIME_SLOTS = ["8:00 am - 12 Noon", "4:00 pm - 11 pm"];
 
+type Modal = "availability-form" | "availability-success" | "revenue-form" | "revenue-success" | null;
+
 export function AvailabilityRevenueTab() {
+  const [modal, setModal] = useState<Modal>(null);
+
   return (
     <div>
       <p className="text-lg font-bold text-zinc-900">Availability &amp; Revenue Structure Settings</p>
@@ -26,7 +36,12 @@ export function AvailabilityRevenueTab() {
               </span>
               Availability Settings
             </p>
-            <button type="button" aria-label="Edit availability" className="text-zinc-400 hover:text-zinc-600">
+            <button
+              type="button"
+              aria-label="Edit availability"
+              onClick={() => setModal("availability-form")}
+              className="text-zinc-400 hover:text-zinc-600"
+            >
               <Pencil className="size-4" />
             </button>
           </div>
@@ -67,7 +82,12 @@ export function AvailabilityRevenueTab() {
               </span>
               Revenue Structure Settings
             </p>
-            <button type="button" aria-label="Edit revenue structure" className="text-zinc-400 hover:text-zinc-600">
+            <button
+              type="button"
+              aria-label="Edit revenue structure"
+              onClick={() => setModal("revenue-form")}
+              className="text-zinc-400 hover:text-zinc-600"
+            >
               <Pencil className="size-4" />
             </button>
           </div>
@@ -84,6 +104,28 @@ export function AvailabilityRevenueTab() {
           </div>
         </div>
       </div>
+
+      {modal === "availability-form" && (
+        <AvailabilityFormModal onClose={() => setModal(null)} onSubmit={() => setModal("availability-success")} />
+      )}
+      {modal === "availability-success" && (
+        <SuccessModal
+          title="Availability Updated"
+          description="You have successfully updated your availability. A confirmation email will be sent to you shortly."
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === "revenue-form" && (
+        <RevenueFormModal onClose={() => setModal(null)} onSubmit={() => setModal("revenue-success")} />
+      )}
+      {modal === "revenue-success" && (
+        <SuccessModal
+          title="Revenue Structure Updated"
+          description="You have successfully updated your revenue structure and pricing. A confirmation email will be sent to you shortly. Please use the new pricing details for your future transactions."
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

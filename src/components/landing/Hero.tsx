@@ -61,13 +61,13 @@ export function Hero() {
           <div className="my-5 h-px w-full bg-white/20" />
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="#tracking"
+              href="/tracking"
               className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
             >
               Track Moving
             </a>
             <a
-              href="#tracking"
+              href="#how-it-works"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
             >
               How It Works

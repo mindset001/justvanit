@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Headphones, Send, Smile } from "lucide-react";
+import Image from "next/image";
+import { Send, Smile } from "lucide-react";
+import ChatIllustration from "../../../../../public/images/chatbot.png";
+import HeadsetIcon from "../../../../../public/images/headset_mic.png";
 
 export function NewChatPanel() {
   const [message, setMessage] = useState("");
@@ -20,25 +23,12 @@ export function NewChatPanel() {
 
       <div className="flex max-w-2xl flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-indigo-200">
         <p className="flex items-center gap-2 border-b border-zinc-100 px-6 py-5 text-base font-bold text-zinc-900">
-          <Headphones className="size-4.5 text-indigo-500" />
+          <Image src={HeadsetIcon} alt="" className="size-6" />
           Help Desk
         </p>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16">
-          <div className="flex flex-col items-start gap-2">
-            <div className="flex items-center gap-2 self-start">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-200 text-xs">🙂</span>
-              <div className="h-6 w-40 rounded-2xl rounded-bl-sm bg-teal-600/80" />
-            </div>
-            <div className="ml-10 flex items-center gap-2 self-end">
-              <div className="h-6 w-32 rounded-2xl rounded-br-sm bg-teal-600/80" />
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs">🤖</span>
-            </div>
-            <div className="flex items-center gap-2 self-start">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-200 text-xs">🙂</span>
-              <div className="h-6 w-40 rounded-2xl rounded-bl-sm bg-teal-600/80" />
-            </div>
-          </div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12">
+          <Image src={ChatIllustration} alt="" className="h-40 w-auto" />
           <p className="mt-4 text-center text-sm text-zinc-500">
             You can seek help from the customer support here!!!
           </p>
