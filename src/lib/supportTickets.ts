@@ -28,7 +28,7 @@ export const SUPPORT_TICKETS: SupportTicket[] = [
     timeAgo: "2m ago",
     messages: [
       {
-        author: "Delly Moving Ltd",
+        author: "You",
         role: "customer",
         timestamp: "2024-01-15 14:30",
         text: "Mirror arrived with a massive crack across the center. Need immediate replacement or compensation for the damage.",
@@ -52,7 +52,7 @@ export const SUPPORT_TICKETS: SupportTicket[] = [
     timeAgo: "2m ago",
     messages: [
       {
-        author: "Delly Moving Ltd",
+        author: "You",
         role: "customer",
         timestamp: "2024-01-10 09:12",
         text: "Hello, I wanted to bring to your attention that during my last move (#JV-mv962g7) with your company, several household appliances went missing. We would greatly appreciate your help in resolving this issue.",
@@ -76,7 +76,7 @@ export const SUPPORT_TICKETS: SupportTicket[] = [
     timeAgo: "2h ago",
     messages: [
       {
-        author: "Delly Moving Ltd",
+        author: "You",
         role: "customer",
         timestamp: "2024-01-15 14:30",
         text: "Hi, I'm really frustrated with how my apartment move was handled. The staff were unprofessional and didn't follow through on their commitments. Can someone help me address this?",
@@ -89,7 +89,7 @@ export const SUPPORT_TICKETS: SupportTicket[] = [
         text: "Hello! Thanks for reaching out. I'm sorry to hear about your experience during the move. Let me look into this for you. Could you provide more details about what happened?",
       },
       {
-        author: "Delly Moving Ltd",
+        author: "You",
         role: "customer",
         timestamp: "2024-01-15 15:45",
         text: "I had issues with the movers not showing up on time and being careless with my belongings. I expected better service, especially since I paid for a premium package.",

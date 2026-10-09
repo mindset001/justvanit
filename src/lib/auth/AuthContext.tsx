@@ -7,7 +7,7 @@ import { clearToken, getToken, setToken } from "./session";
 type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
-  signIn: (payload: SignInPayload) => Promise<void>;
+  signIn: (payload: SignInPayload) => Promise<AuthUser>;
   signOut: () => void;
   refresh: () => Promise<void>;
 };
@@ -42,8 +42,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (payload: SignInPayload) => {
     const res = await authApi.signIn(payload);
-    setToken(res.token);
-    setUser(res.user);
+    setToken(res.authenticationToken);
+    const me = await authApi.me();
+    setUser(me);
+    return me;
   };
 
   const signOut = () => {

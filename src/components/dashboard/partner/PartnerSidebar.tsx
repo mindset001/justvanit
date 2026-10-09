@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 import {
   Award,
   Headphones,
@@ -29,9 +31,32 @@ const SETTINGS_MENU = [
   { label: "Monetization/ Badge", href: "/partner/dashboard/monetization", icon: Award },
 ];
 
-export function PartnerSidebar({ active = "Overview" }: { active?: string }) {
+export function PartnerSidebar({
+  active = "Overview",
+  open = false,
+  onClose,
+}: {
+  active?: string;
+  open?: boolean;
+  onClose?: () => void;
+}) {
+  const { signOut } = useAuth();
+  const profile = usePartnerProfile();
+
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-zinc-100 bg-white">
+    <>
+      <div
+        onClick={onClose}
+        aria-hidden="true"
+        className={`fixed inset-0 z-30 bg-black/40 transition-opacity lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col border-r border-zinc-100 bg-white transition-transform lg:static lg:z-auto lg:translate-x-0 ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
       <div className="px-6 py-6">
         <Link href="/" className="text-xl font-extrabold tracking-tight text-zinc-900">
           JUST<span className="text-brand-600">VANIT.</span>
@@ -50,6 +75,7 @@ export function PartnerSidebar({ active = "Overview" }: { active?: string }) {
                 <Link
                   key={label}
                   href={href}
+                  onClick={onClose}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
                       ? "border border-indigo-100 bg-indigo-50 text-indigo-600"
@@ -75,6 +101,7 @@ export function PartnerSidebar({ active = "Overview" }: { active?: string }) {
                 <Link
                   key={label}
                   href={href}
+                  onClick={onClose}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
                       ? "border border-indigo-100 bg-indigo-50 text-indigo-600"
@@ -92,20 +119,22 @@ export function PartnerSidebar({ active = "Overview" }: { active?: string }) {
 
       <div className="flex items-center gap-3 border-t border-zinc-100 p-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-          DM
+          {profile.initials}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-zinc-900">Delly Moving Ltd</p>
-          <p className="truncate text-xs text-zinc-400">dellymovingltd@hotm...</p>
+          <p className="truncate text-sm font-semibold text-zinc-900">{profile.name}</p>
+          <p className="truncate text-xs text-zinc-400">{profile.email}</p>
         </div>
         <button
           type="button"
           aria-label="Log out"
+          onClick={signOut}
           className="flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
         >
           <LogOut className="size-4" />
         </button>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

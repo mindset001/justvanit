@@ -78,6 +78,7 @@ export function TicketConversation({ ticket }: { ticket: SupportTicket }) {
           className="mt-5 flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!response.trim()) return;
             setResponse("");
           }}
         >

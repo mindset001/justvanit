@@ -7,7 +7,6 @@ export type GrowBusinessFeature = {
   description: string;
   stat?: string;
   highlight?: boolean;
-  outlined?: boolean;
 };
 
 const DEFAULT_FEATURES: GrowBusinessFeature[] = [
@@ -15,7 +14,6 @@ const DEFAULT_FEATURES: GrowBusinessFeature[] = [
     icon: Wallet,
     title: "Zero Upfront Costs",
     description: "No registration fees. Commission only on moving job.",
-    outlined: true,
   },
   {
     icon: ShieldCheck,
@@ -32,7 +30,7 @@ const DEFAULT_FEATURES: GrowBusinessFeature[] = [
   {
     icon: CalendarClock,
     title: "Schedule Availability",
-    description: "No registration fees. Commission only on moving job.",
+    description: "Set your own hours and only take on jobs that fit your schedule.",
   },
 ];
 
@@ -69,42 +67,32 @@ export function GrowBusiness({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
-          {features.map((feature) => (
-            <div
-              key={feature.title}
-              className={`flex flex-col items-center justify-center gap-1 rounded-2xl p-6 text-left shadow-sm ${
-                feature.highlight
-                  ? "bg-navy-900 text-white"
-                  : feature.outlined
-                    ? "bg-white text-navy-900 ring-2 ring-brand-500"
-                    : "bg-white text-navy-900 ring-1 ring-zinc-100"
-              }`}
-            >
-              <span
-                className={`inline-flex size-9 items-center justify-center rounded-lg ${
-                  feature.highlight ? "bg-white/10 text-white" : "bg-brand-50 text-brand-600"
-                } ${feature.outlined ? "border border-dashed border-brand-400/60 p-1" : ""}`}
+        <div className="mt-4 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_1fr]">
+          {features.map((feature) =>
+            feature.highlight ? (
+              <div
+                key={feature.title}
+                className="flex h-full flex-col justify-between gap-2 rounded-2xl bg-[#0D2352] p-6 text-left text-white shadow-sm"
               >
-                <feature.icon className="size-4.5" />
-              </span>
-              {feature.stat ? (
-                <p className="mt-4 text-2xl font-bold">{feature.stat}</p>
-              ) : (
-                <p className="mt-4 text-sm font-semibold">{feature.title}</p>
-              )}
-              <p
-                className={`mt-1.5 text-xs leading-relaxed ${
-                  feature.highlight ? "text-white/60" : "text-zinc-500"
-                } ${feature.outlined ? "rounded-md border border-dashed border-brand-400/60 p-1.5" : ""}`}
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/70">
+                  {feature.title}
+                </p>
+                <p className="text-4xl font-bold">{feature.stat}</p>
+                <p className="text-sm leading-relaxed text-white/60">{feature.description}</p>
+              </div>
+            ) : (
+              <div
+                key={feature.title}
+                className="flex h-full flex-col items-start gap-1 rounded-2xl bg-white p-6 text-left shadow-sm ring-1 ring-zinc-100"
               >
-                {feature.stat ? feature.title : feature.description}
-              </p>
-              {feature.stat && (
-                <p className="mt-0.5 text-xs leading-relaxed text-white/60">{feature.description}</p>
-              )}
-            </div>
-          ))}
+                <span className="inline-flex size-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500">
+                  <feature.icon className="size-4.5" />
+                </span>
+                <p className="mt-4 text-lg font-bold text-zinc-900">{feature.title}</p>
+                <p className="text-sm leading-relaxed text-zinc-500">{feature.description}</p>
+              </div>
+            )
+          )}
         </div>
       </div>
     </section>

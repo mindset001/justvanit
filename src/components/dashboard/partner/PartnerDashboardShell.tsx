@@ -1,4 +1,9 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { PartnerTopbar } from "./PartnerTopbar";
 import SupportButtonIcon from "../../../../public/images/Button Icon.png";
@@ -10,19 +15,37 @@ export function PartnerDashboardShell({
   active: string;
   children: React.ReactNode;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const wasSignedIn = useRef(false);
+
+  useEffect(() => {
+    if (user) wasSignedIn.current = true;
+  }, [user]);
+
+  useEffect(() => {
+    if (loading || user) return;
+    // Signing out from inside the dashboard goes to plain /login; a direct visit remembers the page.
+    router.replace(wasSignedIn.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
+  }, [loading, user, router, pathname]);
+
+  if (loading || !user) return <div className="min-h-screen bg-zinc-50" />;
+
   return (
     <div className="flex h-screen bg-zinc-50">
-      <PartnerSidebar active={active} />
+      <PartnerSidebar active={active} open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <PartnerTopbar section={active} />
-        <main className="flex-1 overflow-y-auto p-8">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <PartnerTopbar section={active} onMenuClick={() => setMenuOpen(true)} />
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
 
       <button
         type="button"
         aria-label="Contact support"
-        className="fixed bottom-6 right-6 size-20 transition-transform hover:scale-105"
+        className="fixed bottom-4 right-4 size-14 transition-transform hover:scale-105 sm:bottom-6 sm:right-6 sm:size-20"
       >
         <Image src={SupportButtonIcon} alt="" className="size-full" />
       </button>

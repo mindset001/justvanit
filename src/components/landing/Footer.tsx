@@ -69,8 +69,8 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-navy-900 pt-16 text-white/70">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid gap-10 border-b border-white/10 pb-12 lg:grid-cols-[1.3fr_0.7fr_0.7fr]">
-          <div>
+        <div className="grid gap-10 border-b border-white/10 pb-12 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_0.7fr]">
+          <div className="md:col-span-2 lg:col-span-1">
             <h2 className="text-2xl font-bold text-white sm:text-3xl">Join Our Community</h2>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/50">
               Stay ahead of the curve with exclusive updates and unbeatable offers from

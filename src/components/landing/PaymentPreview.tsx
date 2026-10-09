@@ -5,6 +5,9 @@ import { CalendarDays, CheckCircle2, Mail, Package, Phone, ShieldCheck, Star, Tr
 import { PartnerBadge, FeaturePill } from "./QuoteCompareModal";
 import { BookingSuccessModal } from "./BookingSuccessModal";
 import type { Quote } from "@/lib/quotes";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { getErrorMessage } from "@/lib/api/errors";
+import { getPendingQuote, submitPendingQuote } from "@/lib/quote/pendingQuote";
 
 type ContactState = {
   email: string;
@@ -41,6 +44,27 @@ function Field({
 export function PaymentPreview({ quote }: { quote: Quote }) {
   const [contact, setContact] = useState<ContactState>(INITIAL_CONTACT);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
+
+  const handleSubmit = async () => {
+    const pending = getPendingQuote();
+    if (!pending) {
+      setError("Your quote details are no longer available. Please start a new quote.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      await submitPendingQuote(pending, user ? null : contact.email.trim());
+      setShowSuccess(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const updateContact = <K extends keyof ContactState>(key: K, value: ContactState[K]) =>
     setContact((prev) => ({ ...prev, [key]: value }));
@@ -99,7 +123,7 @@ export function PaymentPreview({ quote }: { quote: Quote }) {
         className="mt-6 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          setShowSuccess(true);
+          handleSubmit();
         }}
       >
         <div>
@@ -109,7 +133,7 @@ export function PaymentPreview({ quote }: { quote: Quote }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Email" required>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
@@ -138,7 +162,7 @@ export function PaymentPreview({ quote }: { quote: Quote }) {
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="First Name">
             <div className="relative">
               <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
@@ -165,10 +189,13 @@ export function PaymentPreview({ quote }: { quote: Quote }) {
           </Field>
         </div>
 
+        {error && <p className="text-sm font-medium text-red-500">{error}</p>}
+
         <div className="mt-2 flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Proceed to Payment
           </button>

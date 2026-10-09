@@ -1,13 +1,28 @@
-import { Bell, LayoutGrid, Search, Settings, Truck } from "lucide-react";
+import { Bell, LayoutGrid, Menu, Search, Settings, Truck } from "lucide-react";
 
-export function PartnerTopbar({ section = "Overview" }: { section?: string }) {
+export function PartnerTopbar({
+  section = "Overview",
+  onMenuClick,
+}: {
+  section?: string;
+  onMenuClick?: () => void;
+}) {
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-zinc-100 bg-white px-8 py-4">
-      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-        <LayoutGrid className="size-3.5" />
-        Mainmenu
-        <span className="text-zinc-300">/</span>
-        <span className="text-zinc-900">{section}</span>
+    <header className="flex items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
+      <button
+        type="button"
+        aria-label="Open menu"
+        onClick={onMenuClick}
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 hover:bg-zinc-50 lg:hidden"
+      >
+        <Menu className="size-4.5" />
+      </button>
+
+      <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+        <LayoutGrid className="size-3.5 shrink-0" />
+        <span className="hidden sm:inline">Mainmenu</span>
+        <span className="hidden text-zinc-300 sm:inline">/</span>
+        <span className="truncate text-zinc-900">{section}</span>
       </div>
 
       <div className="relative hidden max-w-sm flex-1 sm:block">
@@ -19,11 +34,11 @@ export function PartnerTopbar({ section = "Overview" }: { section?: string }) {
         />
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
         <button
           type="button"
           aria-label="Settings"
-          className="flex size-10 items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 hover:bg-zinc-50"
+          className="hidden size-10 items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 hover:bg-zinc-50 sm:flex"
         >
           <Settings className="size-4.5" />
         </button>

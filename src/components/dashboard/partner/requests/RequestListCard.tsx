@@ -26,16 +26,16 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
 
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex-1">
-            <div className="flex items-center gap-2 text-sm text-zinc-600">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-zinc-600 sm:flex-nowrap">
               <Locate className="size-4 shrink-0 text-zinc-400" />
-              Moving From <span className="font-semibold text-zinc-900">{request.from}</span>
+              Moving From <span className="w-full pl-6 font-semibold text-zinc-900 sm:w-auto sm:pl-0">{request.from}</span>
             </div>
             <div className="my-1 mx-auto flex size-6 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
               <ArrowDown className="size-3.5" />
             </div>
-            <div className="flex items-center gap-2 text-sm text-zinc-600">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-zinc-600 sm:flex-nowrap">
               <Truck className="size-4 shrink-0 text-zinc-400" />
-              Moving To <span className="font-semibold text-zinc-900">{request.to}</span>
+              Moving To <span className="w-full pl-6 font-semibold text-zinc-900 sm:w-auto sm:pl-0">{request.to}</span>
             </div>
           </div>
 

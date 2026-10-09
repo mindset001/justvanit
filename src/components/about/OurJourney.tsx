@@ -36,7 +36,7 @@ function StatCard({ stat }: { stat: (typeof STATS)[number] }) {
       </p>
       <p
         className={`mt-2 text-xs leading-relaxed text-zinc-500 sm:text-sm ${
-          stat.tinted ? "" : "line-clamp-2"
+          stat.tinted ? "" : "lg:line-clamp-2"
         }`}
       >
         {stat.description}
@@ -71,11 +71,11 @@ export function OurJourney() {
           </p>
 
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-[3fr_2fr] items-start gap-4">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[3fr_2fr]">
               <StatCard stat={STATS[0]} />
               <StatCard stat={STATS[1]} />
             </div>
-            <div className="grid grid-cols-[2fr_3fr] items-start gap-4">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[2fr_3fr]">
               <StatCard stat={STATS[2]} />
               <StatCard stat={STATS[3]} />
             </div>

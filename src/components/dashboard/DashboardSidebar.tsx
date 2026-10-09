@@ -19,8 +19,8 @@ export function DashboardSidebar({
   onChange: (tab: DashboardTab) => void;
 }) {
   return (
-    <aside className="flex w-24 shrink-0 flex-col items-center justify-between border-r border-zinc-100 bg-white py-6">
-      <nav className="flex flex-col items-center gap-5">
+    <aside className="fixed inset-x-0 bottom-0 z-30 flex shrink-0 items-center justify-between border-t border-zinc-100 bg-white px-4 py-2 md:static md:inset-auto md:z-auto md:w-24 md:flex-col md:border-r md:border-t-0 md:px-0 md:py-6">
+      <nav className="flex items-center gap-3 sm:gap-5 md:flex-col">
         {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
           const isActive = active === key;
           return (
@@ -47,7 +47,7 @@ export function DashboardSidebar({
         })}
       </nav>
 
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex items-center gap-2 md:flex-col md:gap-3">
         <button
           type="button"
           aria-label="Log out"

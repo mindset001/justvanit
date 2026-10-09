@@ -49,11 +49,13 @@ export function PricingExperience() {
       <div className="mx-auto max-w-6xl px-6 lg:px-10">
         <p className="text-base font-semibold text-navy-900">The Pricing Experiences</p>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <PricingCard card={FEATURED_CARD} />
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="md:col-span-3 lg:col-span-1">
+            <PricingCard card={FEATURED_CARD} />
+          </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           {CARDS.map((card) => (
             <PricingCard key={card.title} card={card} />
           ))}

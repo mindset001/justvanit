@@ -18,6 +18,17 @@ import { QuoteCompareModal } from "./QuoteCompareModal";
 import { ProgressRing } from "./ProgressRing";
 import { Select } from "../ui/Select";
 import { MultiSelect } from "../ui/MultiSelect";
+import { quoteApi, type EliteService, type ResidenceScale } from "@/lib/api/quote";
+import {
+  inputValueToMovingDate,
+  isValidMovingDate,
+  isValidMovingTime,
+  movingDateToInputValue,
+  movingTimeToInputValue,
+  setPendingQuote,
+  toDepartureIso,
+} from "@/lib/quote/pendingQuote";
+import { PickerButton } from "../ui/PickerButton";
 
 export const MOVING_TYPES = [
   "Residential & Apartment Moving",
@@ -121,17 +132,80 @@ function ordinal(value: string) {
   return `${n}${suffix} Floor`;
 }
 
+function isStep1Filled(form: FormState) {
+  return Boolean(
+    form.movingFrom.trim() &&
+      form.movingTo.trim() &&
+      form.movingType &&
+      form.propertyType &&
+      form.floorLevel.trim() &&
+      form.movingDate.trim() &&
+      form.movingTime.trim()
+  );
+}
+
+function isStep1Valid(form: FormState) {
+  return isStep1Filled(form) && isValidMovingDate(form.movingDate) && isValidMovingTime(form.movingTime);
+}
+
+function isStep2Valid(form: FormState) {
+  return Boolean(
+    form.movingItems.length > 0 &&
+      form.accessOptions.length > 0 &&
+      form.handlingRequirement.length > 0 &&
+      form.mediaFiles.length > 0
+  );
+}
+
 export function QuoteForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const [residenceScales, setResidenceScales] = useState<ResidenceScale[]>([]);
+  const [eliteServices, setEliteServices] = useState<EliteService[]>([]);
+
+  useEffect(() => {
+    quoteApi.getResidenceScales().then(setResidenceScales).catch(() => {});
+    quoteApi.getEliteServices().then(setEliteServices).catch(() => {});
+  }, []);
+
+  const propertyOptions = residenceScales.length ? residenceScales.map((s) => s.name) : PROPERTY_TYPES;
+  const eliteOptions = eliteServices.length ? eliteServices.map((s) => s.name) : ELITE_SERVICES;
+
+  const savePendingQuote = () => {
+    setPendingQuote({
+      departureAddress: form.movingFrom.trim(),
+      destinationAddress: form.movingTo.trim(),
+      departureDate: toDepartureIso(form.movingDate, form.movingTime) ?? "",
+      propertyTypeName: form.propertyType,
+      residenceScaleId: residenceScales.find((s) => s.name === form.propertyType)?.id ?? null,
+      floorLevel: Number(form.floorLevel),
+      hasMechanicalLiftAccess: form.accessOptions.includes("Lift Available"),
+      eliteServiceName: form.eliteServices,
+      eliteServices: eliteServices.map((s) => ({
+        eliteServiceId: s.id,
+        isSelected: s.name === form.eliteServices,
+      })),
+      mediaFiles: form.mediaFiles,
+    });
+  };
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const goNext = () => setStep((s) => Math.min(TOTAL_STEPS, s + 1));
-  const goPrev = () => setStep((s) => Math.max(1, s - 1));
+  const goNext = () => {
+    setShowErrors(false);
+    setStep((s) => Math.min(TOTAL_STEPS, s + 1));
+  };
+  const goPrev = () => {
+    setShowErrors(false);
+    setStep((s) => Math.max(1, s - 1));
+  };
+
+  const errorClass = (hasError: boolean) =>
+    hasError ? "border-red-400! focus:border-red-500! focus:ring-red-100!" : "";
 
   const elevator = form.accessOptions.includes("Lift Available") ? "Yes" : "No";
   const permit = form.accessOptions.includes("Permit required") ? "Required" : "Not Required";
@@ -152,9 +226,18 @@ export function QuoteForm() {
         className="mt-6 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (step === 1 && !isStep1Valid(form)) {
+            setShowErrors(true);
+            return;
+          }
+          if (step === 2 && !isStep2Valid(form)) {
+            setShowErrors(true);
+            return;
+          }
           if (step < TOTAL_STEPS) {
             goNext();
           } else {
+            savePendingQuote();
             setCompareOpen(true);
           }
         }}
@@ -162,112 +245,138 @@ export function QuoteForm() {
         {step === 1 && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Moving From">
+              <Field label="Moving From" required>
                 <input
                   type="text"
                   placeholder="Zip Code or City"
                   value={form.movingFrom}
                   onChange={(e) => update("movingFrom", e.target.value)}
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} ${errorClass(showErrors && !form.movingFrom.trim())}`}
                 />
               </Field>
-              <Field label="Moving To">
+              <Field label="Moving To" required>
                 <input
                   type="text"
                   placeholder="Zip Code or City"
                   value={form.movingTo}
                   onChange={(e) => update("movingTo", e.target.value)}
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} ${errorClass(showErrors && !form.movingTo.trim())}`}
                 />
               </Field>
             </div>
 
-            <Field label="Moving Type">
+            <Field label="Moving Type" required>
               <Select
                 value={form.movingType}
                 onChange={(v) => update("movingType", v)}
                 options={MOVING_TYPES}
                 placeholder="Select"
+                triggerClassName={errorClass(showErrors && !form.movingType)}
               />
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Property Type">
+              <Field label="Property Type" required>
                 <Select
                   value={form.propertyType}
                   onChange={(v) => update("propertyType", v)}
-                  options={PROPERTY_TYPES}
+                  options={propertyOptions}
                   placeholder="Select "
+                  triggerClassName={errorClass(showErrors && !form.propertyType)}
                 />
               </Field>
-              <Field label="Floor Level">
+              <Field label="Floor Level" required>
                 <input
                   type="number"
                   min={0}
                   placeholder="0"
                   value={form.floorLevel}
                   onChange={(e) => update("floorLevel", e.target.value)}
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} ${errorClass(showErrors && !form.floorLevel.trim())}`}
                 />
               </Field>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Moving Date">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+              <Field label="Moving Date" required>
                 <div className="relative">
                   <input
                     type="text"
                     placeholder="MM/DD/YYYY"
                     value={form.movingDate}
                     onChange={(e) => update("movingDate", e.target.value)}
-                    className={`${INPUT_CLASS} pr-10`}
+                    className={`${INPUT_CLASS} pr-10 ${errorClass(showErrors && !isValidMovingDate(form.movingDate))}`}
                   />
-                  <CalendarSearch className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-zinc-400" />
+                  <PickerButton
+                    type="date"
+                    label="Pick a moving date"
+                    value={movingDateToInputValue(form.movingDate)}
+                    onChange={(v) => update("movingDate", inputValueToMovingDate(v))}
+                  >
+                    <CalendarSearch className="size-4.5" />
+                  </PickerButton>
                 </div>
               </Field>
-              <Field label="Moving Time">
+              <Field label="Moving Time" required>
                 <div className="relative">
                   <input
                     type="text"
                     placeholder="HH/MM"
                     value={form.movingTime}
                     onChange={(e) => update("movingTime", e.target.value)}
-                    className={`${INPUT_CLASS} pr-10`}
+                    className={`${INPUT_CLASS} pr-10 ${errorClass(showErrors && !isValidMovingTime(form.movingTime))}`}
                   />
-                  <Clock className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-zinc-400" />
+                  <PickerButton
+                    type="time"
+                    label="Pick a moving time"
+                    value={movingTimeToInputValue(form.movingTime)}
+                    onChange={(v) => update("movingTime", v)}
+                  >
+                    <Clock className="size-4.5" />
+                  </PickerButton>
                 </div>
               </Field>
             </div>
+
+            {showErrors && !isStep1Valid(form) && (
+              <p className="text-sm font-medium text-red-500">
+                {isStep1Filled(form)
+                  ? "Please enter a valid moving date (MM/DD/YYYY) and time (HH:MM)."
+                  : "Please fill in all required fields before continuing."}
+              </p>
+            )}
           </>
         )}
 
         {step === 2 && (
           <>
-            <Field label="Select Moving Items">
+            <Field label="Select Moving Items" required>
               <MultiSelect
                 value={form.movingItems}
                 onChange={(v) => update("movingItems", v)}
                 options={MOVING_ITEMS}
                 placeholder="Select all items"
                 panelTitle="Select House Hold Item"
+                triggerClassName={errorClass(showErrors && form.movingItems.length === 0)}
               />
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Access Options & Restraint">
+              <Field label="Access Options & Restraint" required>
                 <MultiSelect
                   value={form.accessOptions}
                   onChange={(v) => update("accessOptions", v)}
                   options={ACCESS_OPTIONS}
                   placeholder="Select access option & restr..."
                   panelTitle="Select Access Options & Restraints"
+                  triggerClassName={errorClass(showErrors && form.accessOptions.length === 0)}
                 />
               </Field>
               <Field label="Elite Services" hint="(Optional)">
                 <Select
                   value={form.eliteServices}
                   onChange={(v) => update("eliteServices", v)}
-                  options={ELITE_SERVICES}
+                  options={eliteOptions}
                   placeholder="Select elite service options"
                 />
               </Field>
@@ -280,11 +389,16 @@ export function QuoteForm() {
                 options={HANDLING_REQUIREMENTS}
                 placeholder="Select handling requirement"
                 panelTitle="Select Special handling Requirements"
+                triggerClassName={errorClass(showErrors && form.handlingRequirement.length === 0)}
               />
             </Field>
 
             <Field label="Media" required>
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 py-3 pl-4 pr-2">
+              <div
+                className={`flex items-center justify-between gap-3 rounded-2xl border py-3 pl-4 pr-2 ${
+                  showErrors && form.mediaFiles.length === 0 ? "border-red-400" : "border-zinc-200"
+                }`}
+              >
                 <span className={`truncate text-sm ${form.mediaFiles.length ? "text-zinc-900" : "text-zinc-400"}`}>
                   {form.mediaFiles.length
                     ? `${form.mediaFiles.length} file(s) selected`
@@ -325,6 +439,12 @@ export function QuoteForm() {
                 </div>
               )}
             </Field>
+
+            {showErrors && !isStep2Valid(form) && (
+              <p className="text-sm font-medium text-red-500">
+                Please fill in all required fields before continuing.
+              </p>
+            )}
           </>
         )}
 

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function MonetizationPage() {
   return (
     <PartnerDashboardShell active="Monetization/ Badge">
-      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-white py-24 text-center shadow-sm ring-1 ring-zinc-100">
+      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-white px-4 py-24 text-center sm:px-6 shadow-sm ring-1 ring-zinc-100">
         <span className="flex size-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-500">
           <Award className="size-6" />
         </span>

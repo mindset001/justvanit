@@ -21,9 +21,13 @@ export function UpdateOperationalInfoModal({
       onClose={onClose}
       onSubmit={onSubmit}
     >
-      <Field label="Select Moving Service">
+      <Field label="Select Moving Service" required>
         <div className="relative">
-          <select defaultValue="" className={`${FIELD_CLASS} appearance-none bg-white pr-10`}>
+          <select
+            required
+            defaultValue=""
+            className={`${FIELD_CLASS} appearance-none bg-white pr-10`}
+          >
             <option value="" disabled>
               Select Moving Type
             </option>
@@ -43,9 +47,13 @@ export function UpdateOperationalInfoModal({
           className={FIELD_CLASS}
         />
       </Field>
-      <Field label="Select Vehicles in Operation">
+      <Field label="Select Vehicles in Operation" required>
         <div className="relative">
-          <select defaultValue="" className={`${FIELD_CLASS} appearance-none bg-white pr-10`}>
+          <select
+            required
+            defaultValue=""
+            className={`${FIELD_CLASS} appearance-none bg-white pr-10`}
+          >
             <option value="" disabled>
               Select Moving Vehicles
             </option>
@@ -56,9 +64,13 @@ export function UpdateOperationalInfoModal({
           <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-zinc-400" />
         </div>
       </Field>
-      <Field label="Select Operational Bounds">
+      <Field label="Select Operational Bounds" required>
         <div className="relative">
-          <select defaultValue="" className={`${FIELD_CLASS} appearance-none bg-white pr-10`}>
+          <select
+            required
+            defaultValue=""
+            className={`${FIELD_CLASS} appearance-none bg-white pr-10`}
+          >
             <option value="" disabled>
               Select all cities you serve
             </option>

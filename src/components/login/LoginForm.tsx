@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { homePathFor } from "@/lib/auth/roles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { FormError } from "@/components/ui/FormError";
 
@@ -22,8 +23,9 @@ export function LoginForm() {
     setError(null);
     setSubmitting(true);
     try {
-      await signIn({ email, password });
-      router.push("/");
+      const me = await signIn({ username: email, password });
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : homePathFor(me.roles));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

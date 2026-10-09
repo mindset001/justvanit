@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronDown, Eye, EyeOff, Mail, Plus } from "lucide-react";
 import { ProgressRing } from "./ProgressRing";
 import { MOVING_TYPES } from "./QuoteForm";
 import { Select } from "../ui/Select";
+import {
+  buildPartnerRegistrationForm,
+  partnersApi,
+  type FleetCapability,
+} from "@/lib/api/partners";
+import { getErrorMessage } from "@/lib/api/errors";
 
 const VEHICLE_TYPES = [
   "Small Van",
@@ -105,12 +112,66 @@ function Field({
 }
 
 
+function isStep1Valid(form: FormState) {
+  return Boolean(form.businessEmail.trim() && form.companyName.trim() && form.mediaFileName.trim());
+}
+
+function isStep2Valid(form: FormState) {
+  return Boolean(form.baseHourlyRate.trim());
+}
+
+function isStep3Valid(form: FormState) {
+  return Boolean(form.password.trim());
+}
+
 export function PartnerForm() {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [fleetCapabilities, setFleetCapabilities] = useState<FleetCapability[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [availability, setAvailability] = useState<Availability>(INITIAL_AVAILABILITY);
   const [citiesOpen, setCitiesOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+
+  useEffect(() => {
+    partnersApi.getFleetCapabilities().then(setFleetCapabilities).catch(() => {});
+  }, []);
+
+  const vehicleOptions = fleetCapabilities.length
+    ? fleetCapabilities.map((f) => f.vehicleType)
+    : VEHICLE_TYPES;
+
+  const register = async () => {
+    if (!mediaFile) return;
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const fleetId = fleetCapabilities.find((f) => f.vehicleType === form.vehiclesInOperation)?.id;
+      await partnersApi.register(
+        buildPartnerRegistrationForm({
+          emailAddress: form.businessEmail.trim(),
+          companyName: form.companyName.trim(),
+          companyHouseRegistrationNumber: form.companyRegNo.trim(),
+          insuranceFile: mediaFile,
+          fleetCapabilitiesIds: fleetId ? [fleetId] : [],
+          baseHourlyRate: form.baseHourlyRate.trim(),
+          mileageRate: form.mileageRate.trim() || "0",
+        })
+      );
+      router.push("/login");
+    } catch (err) {
+      setSubmitError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const errorClass = (hasError: boolean) =>
+    hasError ? "border-red-400! focus:border-red-500! focus:ring-red-100!" : "";
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -126,8 +187,14 @@ export function PartnerForm() {
   const updateDay = <K extends keyof Availability[Day]>(day: Day, key: K, value: Availability[Day][K]) =>
     setAvailability((prev) => ({ ...prev, [day]: { ...prev[day], [key]: value } }));
 
-  const goNext = () => setStep((s) => Math.min(TOTAL_STEPS, s + 1));
-  const goPrev = () => setStep((s) => Math.max(1, s - 1));
+  const goNext = () => {
+    setShowErrors(false);
+    setStep((s) => Math.min(TOTAL_STEPS, s + 1));
+  };
+  const goPrev = () => {
+    setShowErrors(false);
+    setStep((s) => Math.max(1, s - 1));
+  };
 
   const copy = STEP_COPY[step];
 
@@ -150,7 +217,23 @@ export function PartnerForm() {
         className="mt-6 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (step < TOTAL_STEPS) goNext();
+          if (step === 1 && !isStep1Valid(form)) {
+            setShowErrors(true);
+            return;
+          }
+          if (step === 2 && !isStep2Valid(form)) {
+            setShowErrors(true);
+            return;
+          }
+          if (step === 3 && !isStep3Valid(form)) {
+            setShowErrors(true);
+            return;
+          }
+          if (step < TOTAL_STEPS) {
+            goNext();
+          } else {
+            register();
+          }
         }}
       >
         {step === 1 && (
@@ -163,19 +246,19 @@ export function PartnerForm() {
                   placeholder="linda@framcreative.com"
                   value={form.businessEmail}
                   onChange={(e) => update("businessEmail", e.target.value)}
-                  className={`${INPUT_CLASS} pl-10`}
+                  className={`${INPUT_CLASS} pl-10 ${errorClass(showErrors && !form.businessEmail.trim())}`}
                 />
               </div>
             </Field>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Registered Company Name" required>
                 <input
                   type="text"
                   placeholder="e.g. London Elite Removal Ltd"
                   value={form.companyName}
                   onChange={(e) => update("companyName", e.target.value)}
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} ${errorClass(showErrors && !form.companyName.trim())}`}
                 />
               </Field>
               <Field label="Companies House Reg. No.">
@@ -190,7 +273,11 @@ export function PartnerForm() {
             </div>
 
             <Field label="Media" required>
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 py-2.5 pl-4 pr-2">
+              <div
+                className={`flex items-center justify-between gap-3 rounded-xl border py-2.5 pl-4 pr-2 ${
+                  showErrors && !form.mediaFileName.trim() ? "border-red-400" : "border-zinc-200"
+                }`}
+              >
                 <span className={`truncate text-sm ${form.mediaFileName ? "text-zinc-900" : "text-zinc-400"}`}>
                   {form.mediaFileName || "Select file to upload"}
                 </span>
@@ -199,7 +286,11 @@ export function PartnerForm() {
                   <input
                     type="file"
                     className="hidden"
-                    onChange={(e) => update("mediaFileName", e.target.files?.[0]?.name ?? "")}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      setMediaFile(file);
+                      update("mediaFileName", file?.name ?? "");
+                    }}
                   />
                 </label>
               </div>
@@ -207,6 +298,12 @@ export function PartnerForm() {
                 Kindly select &amp; upload public liability insurance document.
               </span>
             </Field>
+
+            {showErrors && !isStep1Valid(form) && (
+              <p className="text-sm font-medium text-red-500">
+                Please fill in all required fields before continuing.
+              </p>
+            )}
           </>
         )}
 
@@ -237,7 +334,7 @@ export function PartnerForm() {
               <Select
                 value={form.vehiclesInOperation}
                 onChange={(v) => update("vehiclesInOperation", v)}
-                options={VEHICLE_TYPES}
+                options={vehicleOptions}
                 placeholder="Select"
                 triggerClassName={INPUT_CLASS}
               />
@@ -296,7 +393,7 @@ export function PartnerForm() {
                     placeholder="0.00"
                     value={form.baseHourlyRate}
                     onChange={(e) => update("baseHourlyRate", e.target.value)}
-                    className={`${INPUT_CLASS} pl-7`}
+                    className={`${INPUT_CLASS} pl-7 ${errorClass(showErrors && !form.baseHourlyRate.trim())}`}
                   />
                 </div>
               </Field>
@@ -317,6 +414,12 @@ export function PartnerForm() {
                 </div>
               </Field>
             </div>
+
+            {showErrors && !isStep2Valid(form) && (
+              <p className="text-sm font-medium text-red-500">
+                Please fill in all required fields before continuing.
+              </p>
+            )}
           </>
         )}
 
@@ -395,14 +498,14 @@ export function PartnerForm() {
               </p>
             </div>
 
-            <Field label="Password">
+            <Field label="Password" required>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Set Account Password"
                   value={form.password}
                   onChange={(e) => update("password", e.target.value)}
-                  className={`${INPUT_CLASS} pr-10`}
+                  className={`${INPUT_CLASS} pr-10 ${errorClass(showErrors && !form.password.trim())}`}
                 />
                 <button
                   type="button"
@@ -414,6 +517,14 @@ export function PartnerForm() {
                 </button>
               </div>
             </Field>
+
+            {showErrors && !isStep3Valid(form) && (
+              <p className="text-sm font-medium text-red-500">
+                Please fill in all required fields before continuing.
+              </p>
+            )}
+
+            {submitError && <p className="text-sm font-medium text-red-500">{submitError}</p>}
           </>
         )}
 
@@ -432,7 +543,8 @@ export function PartnerForm() {
           )}
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {step < TOTAL_STEPS ? "Continue" : "Become a Partner"}
             <ArrowRight className="size-4" />

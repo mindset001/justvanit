@@ -5,7 +5,7 @@ import { useState } from "react";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const Y_LABELS = [10000, 8000, 6000, 4000, 2000, 1000, 500, 0];
 
-const DEFAULT_DATA = [
+export const DEFAULT_DATA = [
   { date: "Jan 15, 2026", value: 350 },
   { date: "Feb 15, 2026", value: 480 },
   { date: "Mar 15, 2026", value: 4200 },
@@ -27,9 +27,11 @@ const MAX_VALUE = 10000;
 export function EarningChart({
   data = DEFAULT_DATA,
   hasData = true,
+  action,
 }: {
   data?: { date: string; value: number }[];
   hasData?: boolean;
+  action?: React.ReactNode;
 }) {
   const [activeIndex, setActiveIndex] = useState(6);
 
@@ -46,10 +48,13 @@ export function EarningChart({
     <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-100">
       <div className="flex items-center justify-between">
         <p className="text-lg font-bold text-zinc-900">Earning Activity</p>
-        <span className="flex items-center gap-2 text-sm text-zinc-500">
-          <span className="size-2.5 rounded-full bg-emerald-500" />
-          Total Earning
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-2 text-sm text-zinc-500">
+            <span className="size-2.5 rounded-full bg-emerald-500" />
+            Total Earning
+          </span>
+          {action}
+        </div>
       </div>
 
       <div className="mt-6 flex gap-3">
@@ -122,7 +127,7 @@ export function EarningChart({
             </div>
           )}
 
-          <div className="mt-2 flex justify-between text-xs text-zinc-400">
+          <div className="mt-2 flex justify-between text-[10px] text-zinc-400 sm:text-xs">
             {MONTHS.map((m) => (
               <span key={m}>{m}</span>
             ))}

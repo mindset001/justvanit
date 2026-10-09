@@ -5,10 +5,12 @@ import { BadgeCheck, Check, X } from "lucide-react";
 export function SuccessModal({
   title,
   description,
+  actionLabel,
   onClose,
 }: {
   title: string;
-  description: string;
+  description?: string;
+  actionLabel?: string;
   onClose: () => void;
 }) {
   return (
@@ -33,7 +35,16 @@ export function SuccessModal({
         </div>
 
         <p className="mt-6 text-xl font-bold text-zinc-900">{title}</p>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500">{description}</p>
+        {description && <p className="mt-2 text-sm leading-relaxed text-zinc-500">{description}</p>}
+        {actionLabel && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-8 w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            {actionLabel}
+          </button>
+        )}
       </div>
     </div>
   );

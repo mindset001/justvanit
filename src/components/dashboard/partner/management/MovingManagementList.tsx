@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Search, Sparkles,
 import { MANAGED_JOBS, type JobStatus } from "@/lib/movingManagement";
 import { JobListCard } from "./JobListCard";
 import { StatCard } from "../StatCard";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 
 const TABS: { key: JobStatus; label: string }[] = [
   { key: "active", label: "Active Jobs" },
@@ -12,7 +13,10 @@ const TABS: { key: JobStatus; label: string }[] = [
   { key: "cancelled", label: "Declined & Cancel Jobs" },
 ];
 
-export function MovingManagementList({ companyName = "Delly Moving Ltd" }: { companyName?: string }) {
+export function MovingManagementList({ companyName }: { companyName?: string }) {
+  const profile = usePartnerProfile();
+  const displayName = companyName ?? profile.name;
+
   const [tab, setTab] = useState<JobStatus>("active");
   const [query, setQuery] = useState("");
 
@@ -43,7 +47,7 @@ export function MovingManagementList({ companyName = "Delly Moving Ltd" }: { com
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold text-zinc-900">Hello, {companyName}</p>
+          <p className="text-2xl font-bold text-zinc-900">Hello, {displayName}</p>
           <p className="mt-1 text-sm text-zinc-500">
             Manage &amp; keep track of all activity regarding your moving job here
           </p>

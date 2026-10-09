@@ -27,19 +27,8 @@ export type QuoteRequestPayload = {
   addOns: QuoteAddOns;
 };
 
-export type GuestContact = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber: string;
-};
-
 export type GuestQuoteRequestPayload = QuoteRequestPayload & {
-  guest: GuestContact;
-};
-
-export type QuoteScheduleResponse = {
-  id: string;
+  emailAddress: string;
 };
 
 export type EliteService = {
@@ -51,44 +40,37 @@ export type EliteService = {
 export type ResidenceScale = {
   id: string;
   name: string;
-  description: string;
 };
 
-export type PaginatedResponse<T> = {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
-};
+function buildMediaForm(files: File[]) {
+  const form = new FormData();
+  files.forEach((file) => form.append("mediaEvidences", file));
+  return form;
+}
 
 export const quoteApi = {
   requestUserQuote: (payload: QuoteRequestPayload) =>
-    api.post<QuoteScheduleResponse>("/api/quote/user/request", payload),
+    api.post<void>("/api/quote/user/request", payload),
 
   requestGuestQuote: (payload: GuestQuoteRequestPayload) =>
-    api.post<QuoteScheduleResponse>("/api/quote/guest-user/request", payload),
+    api.post<void>("/api/quote/guest-user/request", payload),
 
-  uploadUserMediaEvidence: (quoteScheduleId: string, files: File[]) => {
-    const form = new FormData();
-    form.append("quoteScheduleId", quoteScheduleId);
-    files.forEach((file) => form.append("files", file));
-    return api.postForm<{ message: string }>("/api/quote/user/media-evidence", form);
-  },
+  uploadUserMediaEvidence: (files: File[]) =>
+    api.postForm<void>("/api/quote/user/media-evidence", buildMediaForm(files)),
 
-  uploadGuestMediaEvidence: (quoteScheduleId: string, files: File[]) => {
-    const form = new FormData();
-    form.append("quoteScheduleId", quoteScheduleId);
-    files.forEach((file) => form.append("files", file));
-    return api.postForm<{ message: string }>("/api/quote/guest-user/media-evidence", form);
-  },
-
-  getEliteServices: (page = 0, pageSize = 50) =>
-    api.get<PaginatedResponse<EliteService>>(
-      `/api/quote/elite-services/all?page=${page}&pageSize=${pageSize}`
+  uploadGuestMediaEvidence: (emailAddress: string, files: File[]) =>
+    api.postForm<void>(
+      `/api/quote/guest-user/media-evidence?emailAddress=${encodeURIComponent(emailAddress)}`,
+      buildMediaForm(files)
     ),
 
-  getResidenceScales: (page = 0, pageSize = 50) =>
-    api.get<PaginatedResponse<ResidenceScale>>(
-      `/api/quote/residence-scales/all?page=${page}&pageSize=${pageSize}`
+  getEliteServices: (pageNumber = 1, pageSize = 50) =>
+    api.get<EliteService[]>(
+      `/api/quote/elite-services/all?PageNumber=${pageNumber}&PageSize=${pageSize}`
+    ),
+
+  getResidenceScales: (pageNumber = 1, pageSize = 50) =>
+    api.get<ResidenceScale[]>(
+      `/api/quote/residence-scales/all?PageNumber=${pageNumber}&PageSize=${pageSize}`
     ),
 };

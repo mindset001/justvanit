@@ -6,17 +6,18 @@ import { AvailabilityFormModal } from "./modals/AvailabilityFormModal";
 import { RevenueFormModal } from "./modals/RevenueFormModal";
 import { SuccessModal } from "../SuccessModal";
 
+// Availability, time slots and rates aren't available from the API yet, so nothing is shown as set.
 const DAYS: { label: string; state: "primary" | "selected" | "off" }[] = [
-  { label: "Monday", state: "primary" },
-  { label: "Tuesday", state: "selected" },
-  { label: "Wednesday", state: "selected" },
-  { label: "Thursday", state: "off" },
-  { label: "Friday", state: "selected" },
-  { label: "Saturday", state: "selected" },
-  { label: "Sunday", state: "off" },
-];
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+].map((label) => ({ label, state: "off" }));
 
-const TIME_SLOTS = ["8:00 am - 12 Noon", "4:00 pm - 11 pm"];
+const TIME_SLOTS: string[] = [];
 
 type Modal = "availability-form" | "availability-success" | "revenue-form" | "revenue-success" | null;
 
@@ -66,6 +67,7 @@ export function AvailabilityRevenueTab() {
 
           <p className="mt-5 text-sm font-semibold text-zinc-900">Time Slots</p>
           <div className="mt-3 flex flex-wrap gap-2">
+            {TIME_SLOTS.length === 0 && <span className="text-sm text-zinc-400">Not set</span>}
             {TIME_SLOTS.map((slot) => (
               <span key={slot} className="rounded-full bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700">
                 {slot}
@@ -95,11 +97,11 @@ export function AvailabilityRevenueTab() {
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div>
               <p className="text-xs text-zinc-400">Base Hourly Rate (Inc. 2 Crew)</p>
-              <p className="mt-0.5 text-lg font-bold text-zinc-900">£ 25</p>
+              <p className="mt-0.5 text-lg font-bold text-zinc-400">Not set</p>
             </div>
             <div>
               <p className="text-xs text-zinc-400">Mileage Rate (Out of Area)</p>
-              <p className="mt-0.5 text-lg font-bold text-zinc-900">£ 50</p>
+              <p className="mt-0.5 text-lg font-bold text-zinc-400">Not set</p>
             </div>
           </div>
         </div>

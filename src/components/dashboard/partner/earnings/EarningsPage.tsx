@@ -1,14 +1,20 @@
+"use client";
+
 import { CalendarDays, ChevronDown, RefreshCw } from "lucide-react";
 import { StatCard } from "../StatCard";
 import { EarningChart } from "../EarningChart";
 import { TransactionsTable } from "./TransactionsTable";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 
-export function EarningsPage({ companyName = "Delly Moving Ltd" }: { companyName?: string }) {
+export function EarningsPage({ companyName }: { companyName?: string }) {
+  const profile = usePartnerProfile();
+  const displayName = companyName ?? profile.name;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold text-zinc-900">Hello, {companyName}</p>
+          <p className="text-2xl font-bold text-zinc-900">Hello, {displayName}</p>
           <p className="mt-1 text-sm text-zinc-500">
             Here are the latest insight and overview from your customer interactions
           </p>

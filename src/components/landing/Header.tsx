@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Truck } from "lucide-react";
+import { Menu, Truck, X } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Tracking", href: "/tracking" },
@@ -14,6 +15,7 @@ const NAV_LINKS = [
 
 export function Header({ variant = "light" }: { variant?: "light" | "dark" }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isDark = variant === "dark";
 
   const isActive = (href: string) =>
@@ -76,8 +78,52 @@ export function Header({ variant = "light" }: { variant?: "light" | "dark" }) {
             <Truck className="size-4" />
             Get Started
           </Link>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className={`inline-flex size-10 items-center justify-center rounded-full transition-colors lg:hidden ${
+              isDark
+                ? "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
+            }`}
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <nav
+          aria-label="Mobile"
+          className="absolute inset-x-0 top-full border-b border-zinc-100 bg-white px-6 pb-4 pt-2 shadow-lg lg:hidden"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className={`border-b border-zinc-100 py-3 text-sm font-medium transition-colors ${
+                  isActive(link.href)
+                    ? "text-brand-600"
+                    : "text-zinc-600 hover:text-zinc-900"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="py-3 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 sm:hidden"
+            >
+              Login
+            </Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

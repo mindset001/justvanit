@@ -63,14 +63,14 @@ function RecordCard({ record }: { record: (typeof RECORDS)[number] }) {
         </div>
 
         <div className="flex flex-col gap-1.5 lg:px-4">
-          <div className="flex items-center gap-2 text-sm text-zinc-700">
-            <MapPin className="size-3.5 text-zinc-400" />
-            Moving From <span className="font-semibold text-zinc-900">{record.from}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-zinc-700 sm:flex-nowrap">
+            <MapPin className="size-3.5 shrink-0 text-zinc-400" />
+            Moving From <span className="w-full pl-[1.375rem] font-semibold text-zinc-900 sm:w-auto sm:pl-0">{record.from}</span>
           </div>
           <ArrowDown className="ml-1 size-3.5 text-zinc-300" />
-          <div className="flex items-center gap-2 text-sm text-zinc-700">
-            <Truck className="size-3.5 text-zinc-400" />
-            Moving To <span className="font-semibold text-zinc-900">{record.to}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-zinc-700 sm:flex-nowrap">
+            <Truck className="size-3.5 shrink-0 text-zinc-400" />
+            Moving To <span className="w-full pl-[1.375rem] font-semibold text-zinc-900 sm:w-auto sm:pl-0">{record.to}</span>
           </div>
         </div>
 

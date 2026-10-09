@@ -54,6 +54,7 @@ export function PasswordSettingsTab() {
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <div>
@@ -66,6 +67,15 @@ export function PasswordSettingsTab() {
           className="mt-5 flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!current.trim() || !next.trim() || !confirm.trim()) {
+              setError("Please fill in all fields before updating your password.");
+              return;
+            }
+            if (next !== confirm) {
+              setError("New password and confirm password do not match.");
+              return;
+            }
+            setError(null);
             setShowSuccess(true);
           }}
         >
@@ -96,6 +106,8 @@ export function PasswordSettingsTab() {
             value={confirm}
             onChange={setConfirm}
           />
+
+          {error && <p className="text-sm font-medium text-red-500">{error}</p>}
 
           <button
             type="submit"

@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import { Landmark, Pencil } from "lucide-react";
-import { BankAccountFormModal } from "./modals/BankAccountFormModal";
+import { BankAccountFormModal, type BankDetails } from "./modals/BankAccountFormModal";
 import { SuccessModal } from "../SuccessModal";
-
-const BANK_DETAILS = {
-  bankName: "HSBC Holdings plc (UK)",
-  accountName: "Favi design",
-  sortCode: "912347",
-  accountNo: "206248262471",
-};
 
 type Modal = "form" | "success" | null;
 
 export function BankInfoTab() {
-  const [hasBankDetails, setHasBankDetails] = useState(true);
+  const [details, setDetails] = useState<BankDetails | null>(null);
+  const hasBankDetails = details !== null;
   const [modal, setModal] = useState<Modal>(null);
   const [lastWasAdd, setLastWasAdd] = useState(false);
 
@@ -41,17 +35,16 @@ export function BankInfoTab() {
             <Landmark className="size-4" />
           </span>
 
-          {hasBankDetails ? (
+          {details ? (
             <div>
-              <p className="text-sm font-bold text-zinc-900">{BANK_DETAILS.bankName}</p>
-              <p className="mt-1.5 text-sm text-zinc-500">
-                Account Name: <span className="font-semibold text-zinc-900">{BANK_DETAILS.accountName}</span>
+              <p className="text-sm text-zinc-500">
+                Account Name: <span className="font-semibold text-zinc-900">{details.accountName}</span>
               </p>
               <p className="text-sm text-zinc-500">
-                Sort Code: <span className="font-semibold text-zinc-900">{BANK_DETAILS.sortCode}</span>
+                Sort Code: <span className="font-semibold text-zinc-900">{details.sortCode}</span>
               </p>
               <p className="text-sm text-zinc-500">
-                Account No: <span className="font-semibold text-zinc-900">{BANK_DETAILS.accountNo}</span>
+                Account No: <span className="font-semibold text-zinc-900">{details.accountNumber}</span>
               </p>
             </div>
           ) : (
@@ -70,9 +63,9 @@ export function BankInfoTab() {
         <BankAccountFormModal
           mode={hasBankDetails ? "edit" : "add"}
           onClose={() => setModal(null)}
-          onSubmit={() => {
+          onSubmit={(newDetails) => {
             setLastWasAdd(!hasBankDetails);
-            setHasBankDetails(true);
+            setDetails(newDetails);
             setModal("success");
           }}
         />

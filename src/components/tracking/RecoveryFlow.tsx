@@ -6,6 +6,8 @@ import { CalendarSearch, Mail } from "lucide-react";
 import { Modal } from "@/components/modals/Modal";
 import { StatusModal } from "@/components/modals/StatusModal";
 import { Select } from "@/components/ui/Select";
+import { PickerButton } from "@/components/ui/PickerButton";
+import { inputValueToMovingDate, movingDateToInputValue } from "@/lib/quote/pendingQuote";
 
 const MOVING_TYPES = [
   "Residential & Apartment Moving",
@@ -47,6 +49,10 @@ export function RecoveryFlow({
   const [movingType, setMovingType] = useState("");
   const [propertyType, setPropertyType] = useState("");
   const [floorLevel, setFloorLevel] = useState("");
+  const [showErrors, setShowErrors] = useState(false);
+
+  const errorClass = (hasError: boolean) =>
+    hasError ? "border-red-400! focus:border-red-500! focus:ring-red-100!" : "";
 
   if (stage === "wrong-code") {
     return (
@@ -151,6 +157,10 @@ export function RecoveryFlow({
         className="mt-6 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!movingType || !propertyType) {
+            setShowErrors(true);
+            return;
+          }
           setStage(destination.toLowerCase().includes("london") ? "verified" : "failed");
         }}
       >
@@ -177,7 +187,14 @@ export function RecoveryFlow({
               onChange={(e) => setMovingDate(e.target.value)}
               className={`${INPUT_CLASS} pr-10`}
             />
-            <CalendarSearch className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-zinc-400" />
+            <PickerButton
+              type="date"
+              label="Pick a moving date"
+              value={movingDateToInputValue(movingDate)}
+              onChange={(v) => setMovingDate(inputValueToMovingDate(v))}
+            >
+              <CalendarSearch className="size-4.5" />
+            </PickerButton>
           </div>
         </label>
 
@@ -188,7 +205,7 @@ export function RecoveryFlow({
             onChange={setMovingType}
             options={MOVING_TYPES}
             placeholder="Select Moving Type"
-            triggerClassName={INPUT_CLASS}
+            triggerClassName={`${INPUT_CLASS} ${errorClass(showErrors && !movingType)}`}
           />
         </label>
 
@@ -200,7 +217,7 @@ export function RecoveryFlow({
               onChange={setPropertyType}
               options={PROPERTY_TYPES}
               placeholder="Select property/Residenc..."
-              triggerClassName={INPUT_CLASS}
+              triggerClassName={`${INPUT_CLASS} ${errorClass(showErrors && !propertyType)}`}
             />
           </label>
           <label className="flex flex-col gap-2">
@@ -216,6 +233,12 @@ export function RecoveryFlow({
             />
           </label>
         </div>
+
+        {showErrors && (!movingType || !propertyType) && (
+          <p className="text-sm font-medium text-red-500">
+            Please fill in all required fields before continuing.
+          </p>
+        )}
 
         <button
           type="submit"

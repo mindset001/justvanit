@@ -38,7 +38,7 @@ export function OurMission() {
             <p className="mt-3 text-sm leading-relaxed text-white/75">{slide.description}</p>
           </div>
 
-          <div className="absolute bottom-8 right-8 flex items-center gap-3">
+          <div className="mt-4 flex items-center gap-3 self-end sm:absolute sm:bottom-8 sm:right-8 sm:mt-0">
             <button
               type="button"
               onClick={() => setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length)}

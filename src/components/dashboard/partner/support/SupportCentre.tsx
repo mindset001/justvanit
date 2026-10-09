@@ -1,15 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, ChevronDown, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SUPPORT_TICKETS } from "@/lib/supportTickets";
 import Map from "../../../../../public/images/map.jpg";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 
-export function SupportCentre({ companyName = "Delly Moving Ltd" }: { companyName?: string }) {
+export function SupportCentre({ companyName }: { companyName?: string }) {
+  const profile = usePartnerProfile();
+  const displayName = companyName ?? profile.name;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold text-zinc-900">Hello, {companyName}</p>
+          <p className="text-2xl font-bold text-zinc-900">Hello, {displayName}</p>
           <p className="mt-1 text-sm text-zinc-500">Have any complaint, lodge your complaint below.</p>
         </div>
         <button

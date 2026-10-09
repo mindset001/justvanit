@@ -3,7 +3,7 @@ import { Bell, User } from "lucide-react";
 
 export function DashboardTopbar() {
   return (
-    <header className="flex items-center justify-between border-b border-zinc-100 bg-white px-8 py-4">
+    <header className="flex items-center justify-between border-b border-zinc-100 bg-white px-4 py-3 sm:px-8 sm:py-4">
       <Link href="/" className="text-xl font-extrabold tracking-tight text-zinc-900">
         JUST<span className="text-brand-600">VANIT.</span>
       </Link>

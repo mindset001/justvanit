@@ -95,6 +95,8 @@ export const MANAGED_JOBS: ManagedJob[] = [
     ...SHARED_DETAILS,
     customerName: "Elizabeth Mei",
     customerPhotoUrl: "/images/lady2.jpg",
+    customerEmail: "elizabethmei@gmail.com",
+    customerPhone: "+44 2586 2795",
     review: {
       text: "I recently moved using JustVanIt, and I couldn't be happier with the experience! The compare quote feature allowed me to easily find affordable moving companies that fit my budget. I received multiple quotes within minutes, which made it simple to choose the best option.",
       rating: 4.1,
@@ -112,6 +114,8 @@ export const MANAGED_JOBS: ManagedJob[] = [
     ...SHARED_DETAILS,
     customerName: "Elizabeth Mei",
     customerPhotoUrl: "/images/lady2.jpg",
+    customerEmail: "elizabethmei@gmail.com",
+    customerPhone: "+44 2586 2795",
     review: {
       text: "The movers were professional and efficient, ensuring my belongings arrived safely. I highly recommend JustVanIt to anyone looking to save money on their next move!",
       rating: 4.9,
@@ -129,6 +133,8 @@ export const MANAGED_JOBS: ManagedJob[] = [
     ...SHARED_DETAILS,
     customerName: "Elizabeth Mei",
     customerPhotoUrl: "/images/lady2.jpg",
+    customerEmail: "elizabethmei@gmail.com",
+    customerPhone: "+44 2586 2795",
     payment: { grossQuotedAmount: 1240, platformFee: null, insurancePremium: null, vat: null },
   },
   {
@@ -142,6 +148,8 @@ export const MANAGED_JOBS: ManagedJob[] = [
     ...SHARED_DETAILS,
     customerName: "Elizabeth Mei",
     customerPhotoUrl: "/images/lady2.jpg",
+    customerEmail: "elizabethmei@gmail.com",
+    customerPhone: "+44 2586 2795",
     payment: { grossQuotedAmount: 1240, platformFee: null, insurancePremium: null, vat: null },
   },
 ];

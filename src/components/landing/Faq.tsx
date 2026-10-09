@@ -35,7 +35,7 @@ export function Faq() {
         <span className="inline-flex shadow items-center rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-500">
           FAQ
         </span>
-        <h2 className="mt-4 text-[64px] font-bold tracking-tight text-navy-900 sm:text-4xl">
+        <h2 className="mt-4 text-4xl font-bold tracking-tight text-navy-900">
           Questions? <span className="font-[300]">We&apos;ve got answers.</span>
         </h2>
         <p className="mt-3 text-[12px] text-zinc-500">

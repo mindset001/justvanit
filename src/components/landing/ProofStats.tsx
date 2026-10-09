@@ -21,7 +21,7 @@ export function ProofStats() {
           </h2>
           <p className="mt-2 text-sm text-white/50">Data doesn&apos;t lie, 100% Transparent.</p>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {STATS.map((stat) => (
               <div
                 key={stat.value}

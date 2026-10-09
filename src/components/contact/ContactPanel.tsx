@@ -14,8 +14,47 @@ const CONTACT_ROWS = [
 const INPUT_CLASS =
   "w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
+const TEXT_INPUT_CLASS =
+  "w-full rounded-xl border border-zinc-200 py-2.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+
+type ContactFormState = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+};
+
+const INITIAL_STATE: ContactFormState = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  subject: "",
+  message: "",
+};
+
+function isContactFormValid(form: ContactFormState) {
+  return Boolean(
+    form.firstName.trim() &&
+      form.lastName.trim() &&
+      form.email.trim() &&
+      form.subject.trim() &&
+      form.message.trim()
+  );
+}
+
 export function ContactPanel() {
+  const [form, setForm] = useState<ContactFormState>(INITIAL_STATE);
+  const [showErrors, setShowErrors] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  const update = <K extends keyof ContactFormState>(key: K, value: ContactFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const errorClass = (hasError: boolean) =>
+    hasError ? "border-red-400! focus:border-red-500! focus:ring-red-100!" : "";
 
   return (
     <section className="bg-navy-900 px-6 py-16 lg:px-10">
@@ -54,27 +93,44 @@ export function ContactPanel() {
               className="mt-6 flex flex-col gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!isContactFormValid(form)) {
+                  setShowErrors(true);
+                  return;
+                }
+                setShowErrors(false);
                 setSubmitted(true);
               }}
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-zinc-500">First Name</span>
                   <div className="relative">
                     <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-                    <input type="text" placeholder="Enter First Name" className={INPUT_CLASS} />
+                    <input
+                      type="text"
+                      placeholder="Enter First Name"
+                      value={form.firstName}
+                      onChange={(e) => update("firstName", e.target.value)}
+                      className={`${INPUT_CLASS} ${errorClass(showErrors && !form.firstName.trim())}`}
+                    />
                   </div>
                 </label>
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-zinc-500">Last Name</span>
                   <div className="relative">
                     <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-                    <input type="text" placeholder="Enter First Name" className={INPUT_CLASS} />
+                    <input
+                      type="text"
+                      placeholder="Enter Last Name"
+                      value={form.lastName}
+                      onChange={(e) => update("lastName", e.target.value)}
+                      className={`${INPUT_CLASS} ${errorClass(showErrors && !form.lastName.trim())}`}
+                    />
                   </div>
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-zinc-500">Email</span>
                   <div className="relative">
@@ -82,7 +138,9 @@ export function ContactPanel() {
                     <input
                       type="email"
                       placeholder="linda@framcreative.com"
-                      className={INPUT_CLASS}
+                      value={form.email}
+                      onChange={(e) => update("email", e.target.value)}
+                      className={`${INPUT_CLASS} ${errorClass(showErrors && !form.email.trim())}`}
                     />
                   </div>
                 </label>
@@ -90,7 +148,13 @@ export function ContactPanel() {
                   <span className="text-xs font-medium text-zinc-500">Phone</span>
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-                    <input type="tel" placeholder="+441 000 5505" className={INPUT_CLASS} />
+                    <input
+                      type="tel"
+                      placeholder="+441 000 5505"
+                      value={form.phone}
+                      onChange={(e) => update("phone", e.target.value)}
+                      className={INPUT_CLASS}
+                    />
                   </div>
                 </label>
               </div>
@@ -100,7 +164,9 @@ export function ContactPanel() {
                 <input
                   type="text"
                   placeholder="Enter Subject"
-                  className="w-full rounded-xl border border-zinc-200 py-2.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  value={form.subject}
+                  onChange={(e) => update("subject", e.target.value)}
+                  className={`${TEXT_INPUT_CLASS} ${errorClass(showErrors && !form.subject.trim())}`}
                 />
               </label>
 
@@ -109,9 +175,17 @@ export function ContactPanel() {
                 <textarea
                   rows={4}
                   placeholder="Enter a description..."
-                  className="w-full resize-none rounded-xl border border-zinc-200 py-2.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  value={form.message}
+                  onChange={(e) => update("message", e.target.value)}
+                  className={`resize-none ${TEXT_INPUT_CLASS} ${errorClass(showErrors && !form.message.trim())}`}
                 />
               </label>
+
+              {showErrors && !isContactFormValid(form) && (
+                <p className="text-sm font-medium text-red-500">
+                  Please fill in all required fields before sending.
+                </p>
+              )}
 
               <button
                 type="submit"

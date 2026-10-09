@@ -38,6 +38,7 @@ export function NewChatPanel() {
           className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-500 p-3"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!message.trim()) return;
             setMessage("");
           }}
         >

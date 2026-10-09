@@ -1,6 +1,6 @@
 import { ArrowRight, Bell, MessageSquare } from "lucide-react";
 
-export function SetupBanner({ name = "John Doe" }: { name?: string }) {
+export function SetupBanner({ name }: { name: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-purple-500 p-8">
       <div className="pointer-events-none absolute -left-10 top-0 size-48 rounded-full border-8 border-white/10" />

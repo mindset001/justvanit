@@ -5,18 +5,23 @@ import { Pencil } from "lucide-react";
 import { UpdateCompanyProfileModal } from "./modals/UpdateCompanyProfileModal";
 import { UpdateOperationalInfoModal } from "./modals/UpdateOperationalInfoModal";
 import { SuccessModal } from "../SuccessModal";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 
-const COMPANY_INFO = [
-  { label: "Company Name", value: "Delly Moving Company" },
-  { label: "Date Joined", value: "23rd July, 2026" },
-  { label: "Company Address", value: "dellymovingltd@outlook.com" },
-  { label: "Phone Number", value: "+441 5985 55446" },
-  { label: "Company House Reg No.", value: "JHandwd99w9wd4d" },
-];
+// Operational details aren't available from the API yet, so nothing is shown as set.
+const MOVING_SERVICES: string[] = [];
+const OPERATIONAL_BOUND: string[] = [];
+const VEHICLES: string[] = [];
 
-const MOVING_SERVICES = ["Residential & Apartment Moving", "Commercial & Office Moving"];
-const OPERATIONAL_BOUND = ["Manchester", "Spur"];
-const VEHICLES = ["Ford Van", "3-Wheeler"];
+function TagList({ items }: { items: string[] }) {
+  if (items.length === 0) return <p className="mt-0.5 text-sm font-semibold text-zinc-400">Not provided</p>;
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {items.map((item) => (
+        <Tag key={item} label={item} />
+      ))}
+    </div>
+  );
+}
 
 function Tag({ label }: { label: string }) {
   return (
@@ -30,6 +35,16 @@ type Modal = "company-form" | "company-success" | "operational-form" | "operatio
 
 export function CompanyTab() {
   const [modal, setModal] = useState<Modal>(null);
+  const profile = usePartnerProfile();
+
+  const companyInfo = [
+    { label: "Company Name", value: profile.name },
+    { label: "Date Joined", value: profile.joined },
+    { label: "Email", value: profile.email || profile.notProvided },
+    { label: "Phone Number", value: profile.phone },
+    { label: "Company Address", value: profile.notProvided },
+    { label: "Company House Reg No.", value: profile.notProvided },
+  ];
 
   return (
     <div>
@@ -40,11 +55,11 @@ export function CompanyTab() {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-                DM
+                {profile.initials}
               </span>
               <div>
-                <p className="text-base font-bold text-zinc-900">Delly Moving Ltd</p>
-                <p className="text-xs text-zinc-400">CP7KD28202</p>
+                <p className="text-base font-bold text-zinc-900">{profile.name}</p>
+                <p className="text-xs text-zinc-400">{profile.email}</p>
               </div>
             </div>
             <button
@@ -58,11 +73,11 @@ export function CompanyTab() {
           </div>
 
           <p className="mt-5 text-sm font-semibold text-zinc-900">Company Information</p>
-          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
-            {COMPANY_INFO.map((item) => (
-              <div key={item.label}>
+          <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+            {companyInfo.map((item) => (
+              <div key={item.label} className="min-w-0">
                 <p className="text-xs text-zinc-400">{item.label}</p>
-                <p className="mt-0.5 text-sm font-semibold text-zinc-900">{item.value}</p>
+                <p className="mt-0.5 break-words text-sm font-semibold text-zinc-900">{item.value}</p>
               </div>
             ))}
           </div>
@@ -84,31 +99,19 @@ export function CompanyTab() {
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-zinc-400">Moving Services</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {MOVING_SERVICES.map((s) => (
-                  <Tag key={s} label={s} />
-                ))}
-              </div>
+              <TagList items={MOVING_SERVICES} />
             </div>
             <div>
               <p className="text-xs text-zinc-400">Operational Bound</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {OPERATIONAL_BOUND.map((s) => (
-                  <Tag key={s} label={s} />
-                ))}
-              </div>
+              <TagList items={OPERATIONAL_BOUND} />
             </div>
             <div>
               <p className="text-xs text-zinc-400">No. Of Fleet</p>
-              <p className="mt-0.5 text-sm font-semibold text-zinc-900">5</p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-400">Not provided</p>
             </div>
             <div>
               <p className="text-xs text-zinc-400">Vehicle Of Operation</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {VEHICLES.map((s) => (
-                  <Tag key={s} label={s} />
-                ))}
-              </div>
+              <TagList items={VEHICLES} />
             </div>
           </div>
         </div>

@@ -15,10 +15,10 @@ export function DashboardShell({ trackingId }: { trackingId: string }) {
     <div className="flex min-h-screen flex-1 bg-zinc-50">
       <DashboardSidebar active={tab} onChange={setTab} />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <DashboardTopbar />
 
-        <main className="flex-1 p-8">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:p-8">
           {tab === "track" && <TrackPanel trackingId={trackingId} />}
           {tab === "history" && <HistoryPanel />}
           {tab === "support" && <SupportPanel />}

@@ -9,25 +9,25 @@ const COLLAGE: { src: StaticImageData; alt: string; offset: string; height: stri
     src: VanitHero,
     alt: "Movers carrying boxes down a ramp into a home",
     offset: "",
-    height: "h-56 sm:h-64",
+    height: "h-40 sm:h-52 lg:h-64",
   },
   {
     src: Grow,
     alt: "Movers loading office equipment into a truck",
-    offset: "mt-10",
-    height: "h-56 sm:h-64",
+    offset: "sm:mt-10",
+    height: "h-40 sm:h-52 lg:h-64",
   },
   {
     src: Move1,
     alt: "Movers carrying a wrapped sofa to a truck",
     offset: "",
-    height: "h-64 sm:h-80",
+    height: "h-48 sm:h-64 lg:h-80",
   },
   {
     src: Move2,
     alt: "Movers loading high-value fine art into a truck",
-    offset: "mt-14",
-    height: "h-56 sm:h-64",
+    offset: "sm:mt-14",
+    height: "h-40 sm:h-52 lg:h-64",
   },
 ];
 
@@ -41,13 +41,13 @@ export function AboutHero() {
         </p>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-6xl flex-wrap items-start justify-center gap-4 px-6">
+      <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 items-start gap-3 px-6 sm:grid-cols-4 sm:gap-4 lg:flex lg:flex-wrap lg:justify-center">
         {COLLAGE.map(({ src, alt, offset, height }, i) => (
           <div
             key={i}
-            className={`relative w-44 shrink-0 overflow-hidden rounded-2xl shadow-sm sm:w-56 ${height} ${offset}`}
+            className={`relative w-full overflow-hidden rounded-2xl shadow-sm lg:w-56 lg:shrink-0 ${height} ${offset}`}
           >
-            <Image src={src} alt={alt} fill sizes="(max-width: 640px) 45vw, 224px" className="object-cover" />
+            <Image src={src} alt={alt} fill sizes="(max-width: 1024px) 45vw, 224px" className="object-cover" />
           </div>
         ))}
       </div>

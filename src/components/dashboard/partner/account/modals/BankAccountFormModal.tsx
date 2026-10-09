@@ -3,6 +3,12 @@
 import { useState } from "react";
 import { FormModalShell, Field, FIELD_CLASS } from "./FormModalShell";
 
+export type BankDetails = {
+  accountName: string;
+  sortCode: string;
+  accountNumber: string;
+};
+
 export function BankAccountFormModal({
   mode,
   onClose,
@@ -10,7 +16,7 @@ export function BankAccountFormModal({
 }: {
   mode: "add" | "edit";
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (details: BankDetails) => void;
 }) {
   const [accountName, setAccountName] = useState("");
   const [sortCode, setSortCode] = useState("");
@@ -22,7 +28,7 @@ export function BankAccountFormModal({
       sectionTitle="Bank Information"
       description="Provide your Business / Company account details to process your payout"
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={() => onSubmit({ accountName, sortCode, accountNumber })}
     >
       <Field label="Account Name" required>
         <input

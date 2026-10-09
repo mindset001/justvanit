@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { CalendarDays, ChevronDown, Sparkles, Truck, Wallet } from "lucide-react";
 import { SetupBanner } from "./SetupBanner";
@@ -5,6 +7,7 @@ import { StatCard } from "./StatCard";
 import { EarningChart } from "./EarningChart";
 import { JobRequestCard, type JobRequest } from "./JobRequestCard";
 import { RecentActivity } from "./RecentActivity";
+import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 
 const JOB_REQUESTS: JobRequest[] = [
   {
@@ -31,17 +34,20 @@ const JOB_REQUESTS: JobRequest[] = [
 ];
 
 export function PartnerOverview({
-  companyName = "Delly Moving Ltd",
+  companyName,
   hasData = true,
 }: {
   companyName?: string;
   hasData?: boolean;
 }) {
+  const profile = usePartnerProfile();
+  const displayName = companyName ?? profile.name;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold text-zinc-900">Hello, {companyName}</p>
+          <p className="text-2xl font-bold text-zinc-900">Hello, {displayName}</p>
           <p className="mt-1 text-sm text-zinc-500">
             Here are the latest insight and overview from your customer interactions
           </p>
@@ -56,7 +62,7 @@ export function PartnerOverview({
         </button>
       </div>
 
-      {!hasData && <SetupBanner name="John Doe" />}
+      {!hasData && <SetupBanner name={profile.firstName} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
