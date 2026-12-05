@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { isAuthDisabled } from "@/lib/auth/roles";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { PartnerTopbar } from "./PartnerTopbar";
 import SupportButtonIcon from "../../../../public/images/Button Icon.png";
@@ -26,12 +27,12 @@ export function PartnerDashboardShell({
   }, [user]);
 
   useEffect(() => {
-    if (loading || user) return;
+    if (isAuthDisabled() || loading || user) return;
     // Signing out from inside the dashboard goes to plain /login; a direct visit remembers the page.
     router.replace(wasSignedIn.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, user, router, pathname]);
 
-  if (loading || !user) return <div className="min-h-screen bg-zinc-50" />;
+  if (!isAuthDisabled() && (loading || !user)) return <div className="min-h-screen bg-zinc-50" />;
 
   return (
     <div className="flex h-screen bg-zinc-50">

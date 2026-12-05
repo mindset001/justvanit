@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { homePathFor, isAdmin } from "@/lib/auth/roles";
+import { homePathFor, isAdmin, isAuthDisabled } from "@/lib/auth/roles";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminTopbar } from "./AdminTopbar";
 
@@ -22,14 +22,14 @@ export function AdminDashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const wasSignedIn = useRef(false);
-  const allowed = !!user && isAdmin(user.roles);
+  const allowed = isAuthDisabled() || (!!user && isAdmin(user.roles));
 
   useEffect(() => {
     if (user) wasSignedIn.current = true;
   }, [user]);
 
   useEffect(() => {
-    if (loading || allowed) return;
+    if (isAuthDisabled() || loading || allowed) return;
     if (user) {
       // Signed in, but not as an admin: send them to their own dashboard.
       router.replace(homePathFor(user.roles));
@@ -39,7 +39,7 @@ export function AdminDashboardShell({
     router.replace(wasSignedIn.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, allowed, user, router, pathname]);
 
-  if (loading || !allowed) return <div className="min-h-screen bg-zinc-50" />;
+  if (!isAuthDisabled() && (loading || !allowed)) return <div className="min-h-screen bg-zinc-50" />;
 
   return (
     <div className="flex h-screen bg-zinc-50">
