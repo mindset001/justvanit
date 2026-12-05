@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import { QuoteCompareModal } from "./QuoteCompareModal";
 import { ProgressRing } from "./ProgressRing";
 import { Select } from "../ui/Select";
 import { MultiSelect } from "../ui/MultiSelect";
-import { quoteApi, type EliteService, type ResidenceScale } from "@/lib/api/quote";
+import { quoteApi, type EliteService, type MovingItemType, type ResidenceScale } from "@/lib/api/quote";
 import {
   inputValueToMovingDate,
   isValidMovingDate,
@@ -148,12 +148,17 @@ function isStep1Valid(form: FormState) {
   return isStep1Filled(form) && isValidMovingDate(form.movingDate) && isValidMovingTime(form.movingTime);
 }
 
+// The media-evidence endpoint rejects anything under 2 files ("At least two media evidences
+// are required", confirmed live) - matching that here means the form itself blocks what the
+// backend would otherwise reject after the quote request has already been created.
+const MIN_MEDIA_FILES = 2;
+
 function isStep2Valid(form: FormState) {
   return Boolean(
     form.movingItems.length > 0 &&
       form.accessOptions.length > 0 &&
       form.handlingRequirement.length > 0 &&
-      form.mediaFiles.length > 0
+      form.mediaFiles.length >= MIN_MEDIA_FILES
   );
 }
 
@@ -165,14 +170,28 @@ export function QuoteForm() {
   const [showErrors, setShowErrors] = useState(false);
   const [residenceScales, setResidenceScales] = useState<ResidenceScale[]>([]);
   const [eliteServices, setEliteServices] = useState<EliteService[]>([]);
+  const [movingTypes, setMovingTypes] = useState<string[]>([]);
+  const [movingItemTypes, setMovingItemTypes] = useState<MovingItemType[]>([]);
+  const [accessOptions, setAccessOptions] = useState<string[]>([]);
+  const [handlingRequirements, setHandlingRequirements] = useState<string[]>([]);
 
   useEffect(() => {
     quoteApi.getResidenceScales().then(setResidenceScales).catch(() => {});
     quoteApi.getEliteServices().then(setEliteServices).catch(() => {});
+    // These four currently 500 server-side (confirmed 2026-11-09); the .catch keeps the static
+    // fallback lists below in place until the backend issue is fixed.
+    quoteApi.getMovingTypes().then(setMovingTypes).catch(() => {});
+    quoteApi.getMovingItems().then(setMovingItemTypes).catch(() => {});
+    quoteApi.getAccessOptions().then(setAccessOptions).catch(() => {});
+    quoteApi.getSpecialHandlingRequirements().then(setHandlingRequirements).catch(() => {});
   }, []);
 
   const propertyOptions = residenceScales.length ? residenceScales.map((s) => s.name) : PROPERTY_TYPES;
   const eliteOptions = eliteServices.length ? eliteServices.map((s) => s.name) : ELITE_SERVICES;
+  const movingTypeOptions = movingTypes.length ? movingTypes : MOVING_TYPES;
+  const movingItemOptions = movingItemTypes.length ? movingItemTypes.map((i) => i.itemName) : MOVING_ITEMS;
+  const accessOptionOptions = accessOptions.length ? accessOptions : ACCESS_OPTIONS;
+  const handlingRequirementOptions = handlingRequirements.length ? handlingRequirements : HANDLING_REQUIREMENTS;
 
   const savePendingQuote = () => {
     setPendingQuote({
@@ -269,7 +288,7 @@ export function QuoteForm() {
               <Select
                 value={form.movingType}
                 onChange={(v) => update("movingType", v)}
-                options={MOVING_TYPES}
+                options={movingTypeOptions}
                 placeholder="Select"
                 triggerClassName={errorClass(showErrors && !form.movingType)}
               />
@@ -354,7 +373,7 @@ export function QuoteForm() {
               <MultiSelect
                 value={form.movingItems}
                 onChange={(v) => update("movingItems", v)}
-                options={MOVING_ITEMS}
+                options={movingItemOptions}
                 placeholder="Select all items"
                 panelTitle="Select House Hold Item"
                 triggerClassName={errorClass(showErrors && form.movingItems.length === 0)}
@@ -366,7 +385,7 @@ export function QuoteForm() {
                 <MultiSelect
                   value={form.accessOptions}
                   onChange={(v) => update("accessOptions", v)}
-                  options={ACCESS_OPTIONS}
+                  options={accessOptionOptions}
                   placeholder="Select access option & restr..."
                   panelTitle="Select Access Options & Restraints"
                   triggerClassName={errorClass(showErrors && form.accessOptions.length === 0)}
@@ -386,7 +405,7 @@ export function QuoteForm() {
               <MultiSelect
                 value={form.handlingRequirement}
                 onChange={(v) => update("handlingRequirement", v)}
-                options={HANDLING_REQUIREMENTS}
+                options={handlingRequirementOptions}
                 placeholder="Select handling requirement"
                 panelTitle="Select Special handling Requirements"
                 triggerClassName={errorClass(showErrors && form.handlingRequirement.length === 0)}
@@ -396,7 +415,7 @@ export function QuoteForm() {
             <Field label="Media" required>
               <div
                 className={`flex items-center justify-between gap-3 rounded-2xl border py-3 pl-4 pr-2 ${
-                  showErrors && form.mediaFiles.length === 0 ? "border-red-400" : "border-zinc-200"
+                  showErrors && form.mediaFiles.length < MIN_MEDIA_FILES ? "border-red-400" : "border-zinc-200"
                 }`}
               >
                 <span className={`truncate text-sm ${form.mediaFiles.length ? "text-zinc-900" : "text-zinc-400"}`}>
@@ -420,7 +439,7 @@ export function QuoteForm() {
                 </label>
               </div>
               <span className="text-xs font-normal text-zinc-500">
-                Kindly select &amp; upload image &amp; videos of item/equipment you want to move.
+                Kindly select &amp; upload at least {MIN_MEDIA_FILES} images &amp; videos of item/equipment you want to move.
               </span>
               {form.mediaFiles.length > 0 && (
                 <div className="flex flex-wrap gap-3">
@@ -584,9 +603,24 @@ const INPUT_CLASS =
   "w-full rounded-2xl border border-zinc-200 py-3.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
 function MediaThumb({ file, onRemove }: { file: File; onRemove: () => void }) {
-  const url = useMemo(() => URL.createObjectURL(file), [file]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  // Creating the object URL inside the effect (not via useMemo at render time) matters: React's
+  // Strict Mode double-invokes effects in dev (mount -> cleanup -> mount), which would otherwise
+  // revoke the blob right after creating it, breaking the <img>/<video> that's already using it.
+  // Tying it to state means the revoked URL never gets painted - only the second, still-live one does.
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    // Deliberate exception: the url must be set from inside this effect (not computed at render
+    // time) specifically so Strict Mode's double-invoke never paints an already-revoked blob.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
   const isVideo = file.type.startsWith("video/");
+
+  if (!url) {
+    return <div className="size-20 shrink-0 rounded-xl bg-zinc-100" />;
+  }
 
   return (
     <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-zinc-100">

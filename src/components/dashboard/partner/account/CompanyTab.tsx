@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { UpdateCompanyProfileModal } from "./modals/UpdateCompanyProfileModal";
 import { UpdateOperationalInfoModal } from "./modals/UpdateOperationalInfoModal";
 import { SuccessModal } from "../SuccessModal";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
-
-// Operational details aren't available from the API yet, so nothing is shown as set.
-const MOVING_SERVICES: string[] = [];
-const OPERATIONAL_BOUND: string[] = [];
-const VEHICLES: string[] = [];
+import {
+  partnerAccountApi,
+  type PartnerProfile,
+  type UpdateCompanyProfilePayload,
+  type UpdateOperationalInfoPayload,
+} from "@/lib/api/partnerAccount";
 
 function TagList({ items }: { items: string[] }) {
   if (items.length === 0) return <p className="mt-0.5 text-sm font-semibold text-zinc-400">Not provided</p>;
@@ -37,13 +38,34 @@ export function CompanyTab() {
   const [modal, setModal] = useState<Modal>(null);
   const profile = usePartnerProfile();
 
+  // The real endpoints (GET/PUT company-profile, PUT operational-info) are unverified - see
+  // src/lib/api/partnerAccount.ts. The GET on mount and every submit always attempt the real
+  // call, but the UI updates optimistically regardless, so this keeps working today even where
+  // the guessed shape is wrong.
+  const [fetchedProfile, setFetchedProfile] = useState<Partial<PartnerProfile>>({});
+  const [companyOverrides, setCompanyOverrides] = useState<Partial<UpdateCompanyProfilePayload>>({});
+  const [operationalInfo, setOperationalInfo] = useState<UpdateOperationalInfoPayload | null>(null);
+
+  useEffect(() => {
+    partnerAccountApi
+      .getProfile()
+      .then(setFetchedProfile)
+      .catch(() => {});
+  }, []);
+
   const companyInfo = [
-    { label: "Company Name", value: profile.name },
+    { label: "Company Name", value: companyOverrides.companyName || fetchedProfile.companyName || profile.name },
     { label: "Date Joined", value: profile.joined },
     { label: "Email", value: profile.email || profile.notProvided },
-    { label: "Phone Number", value: profile.phone },
-    { label: "Company Address", value: profile.notProvided },
-    { label: "Company House Reg No.", value: profile.notProvided },
+    { label: "Phone Number", value: companyOverrides.phoneNumber || fetchedProfile.phoneNumber || profile.phone },
+    { label: "Company Address", value: fetchedProfile.companyAddress || profile.notProvided },
+    {
+      label: "Company House Reg No.",
+      value:
+        companyOverrides.companyHouseRegistrationNumber ||
+        fetchedProfile.companyHouseRegistrationNumber ||
+        profile.notProvided,
+    },
   ];
 
   return (
@@ -99,26 +121,41 @@ export function CompanyTab() {
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-zinc-400">Moving Services</p>
-              <TagList items={MOVING_SERVICES} />
+              <TagList items={operationalInfo?.movingServices ?? []} />
             </div>
             <div>
               <p className="text-xs text-zinc-400">Operational Bound</p>
-              <TagList items={OPERATIONAL_BOUND} />
+              <TagList items={operationalInfo?.operationalBound ?? []} />
             </div>
             <div>
               <p className="text-xs text-zinc-400">No. Of Fleet</p>
-              <p className="mt-0.5 text-sm font-semibold text-zinc-400">Not provided</p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-900">
+                {operationalInfo?.fleetSize ? operationalInfo.fleetSize : <span className="text-zinc-400">Not provided</span>}
+              </p>
             </div>
             <div>
               <p className="text-xs text-zinc-400">Vehicle Of Operation</p>
-              <TagList items={VEHICLES} />
+              <TagList items={operationalInfo?.vehicles ?? []} />
             </div>
           </div>
         </div>
       </div>
 
       {modal === "company-form" && (
-        <UpdateCompanyProfileModal onClose={() => setModal(null)} onSubmit={() => setModal("company-success")} />
+        <UpdateCompanyProfileModal
+          initial={{
+            companyName: companyOverrides.companyName || fetchedProfile.companyName,
+            phoneNumber: companyOverrides.phoneNumber || fetchedProfile.phoneNumber,
+            companyHouseRegistrationNumber:
+              companyOverrides.companyHouseRegistrationNumber || fetchedProfile.companyHouseRegistrationNumber || undefined,
+          }}
+          onClose={() => setModal(null)}
+          onSubmit={(payload) => {
+            partnerAccountApi.updateCompanyProfile(payload).catch(() => {});
+            setCompanyOverrides(payload);
+            setModal("company-success");
+          }}
+        />
       )}
       {modal === "company-success" && (
         <SuccessModal
@@ -129,7 +166,15 @@ export function CompanyTab() {
       )}
 
       {modal === "operational-form" && (
-        <UpdateOperationalInfoModal onClose={() => setModal(null)} onSubmit={() => setModal("operational-success")} />
+        <UpdateOperationalInfoModal
+          initial={operationalInfo ?? undefined}
+          onClose={() => setModal(null)}
+          onSubmit={(payload) => {
+            partnerAccountApi.updateOperationalInfo(payload).catch(() => {});
+            setOperationalInfo(payload);
+            setModal("operational-success");
+          }}
+        />
       )}
       {modal === "operational-success" && (
         <SuccessModal

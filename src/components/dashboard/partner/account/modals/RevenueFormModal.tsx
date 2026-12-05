@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { FormModalShell } from "./FormModalShell";
+import type { UpdateRevenueStructurePayload } from "@/lib/api/partnerAccount";
 
 export function RevenueFormModal({
+  initial,
   onClose,
   onSubmit,
 }: {
+  initial?: Partial<UpdateRevenueStructurePayload>;
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (payload: UpdateRevenueStructurePayload) => void;
 }) {
-  const [hourlyRate, setHourlyRate] = useState("");
-  const [mileageRate, setMileageRate] = useState("");
+  const [hourlyRate, setHourlyRate] = useState(initial?.baseHourlyRate ? String(initial.baseHourlyRate) : "");
+  const [mileageRate, setMileageRate] = useState(initial?.mileageRate ? String(initial.mileageRate) : "");
 
   return (
     <FormModalShell
@@ -19,7 +22,7 @@ export function RevenueFormModal({
       sectionTitle="Revenue Structure"
       description="Set your base rates for the marketplace."
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={() => onSubmit({ baseHourlyRate: Number(hourlyRate) || 0, mileageRate: Number(mileageRate) || 0 })}
     >
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-2">

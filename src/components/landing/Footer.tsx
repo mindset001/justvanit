@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { marketingApi } from "@/lib/api/marketing";
+import { getErrorMessage } from "@/lib/api/errors";
 
 function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -66,6 +69,10 @@ const CONTACT_DETAILS = [
 ];
 
 export function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
+
   return (
     <footer className="relative overflow-hidden bg-navy-900 pt-16 text-white/70">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -79,21 +86,44 @@ export function Footer() {
             </p>
             <form
               className="mt-5 flex max-w-md items-center justify-between gap-2 rounded-full border border-white/30 p-1.5 pl-5"
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setStatus("submitting");
+                setError(null);
+                try {
+                  // Unverified endpoint (see src/lib/api/marketing.ts) - a real failure is
+                  // surfaced instead of assumed away.
+                  await marketingApi.subscribeToNewsletter({ email: email.trim() });
+                  setStatus("done");
+                  setEmail("");
+                } catch (err) {
+                  setError(getErrorMessage(err));
+                  setStatus("error");
+                }
+              }}
             >
               <input
                 type="email"
                 required
                 placeholder="Your Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-transparent text-sm text-white placeholder:text-white/60 focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-600 transition-colors hover:bg-zinc-100"
+                disabled={status === "submitting"}
+                className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-600 transition-colors hover:bg-zinc-100 disabled:opacity-60"
               >
-                Subscribe
+                {status === "submitting" ? "..." : "Subscribe"}
               </button>
             </form>
+            {status === "done" && (
+              <p className="mt-2 text-xs text-white/70">Thanks for subscribing!</p>
+            )}
+            {status === "error" && error && (
+              <p className="mt-2 text-xs text-red-300">{error}</p>
+            )}
 
             <p className="mt-8 text-2xl text-white">
               The Future of Moving is <span className="font-bold">just made easier.</span>

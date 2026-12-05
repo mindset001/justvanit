@@ -22,7 +22,7 @@ export function TrackPanel({ trackingId }: { trackingId: string }) {
           <MoveInformationCard />
           <InventoryOverview />
           <EliteServices />
-          <RatingReview />
+          <RatingReview trackingId={trackingId} />
         </div>
 
         <div className="flex flex-col gap-6">

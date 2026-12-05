@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { ReviewFlow } from "./ReviewFlow";
 
-export function RatingReview() {
+export function RatingReview({ trackingId }: { trackingId: string }) {
   const [flowOpen, setFlowOpen] = useState(false);
   const [submitted, setSubmitted] = useState<{ text: string; rating: number; anonymous: boolean } | null>(
     null,
@@ -46,6 +46,7 @@ export function RatingReview() {
 
       {flowOpen && (
         <ReviewFlow
+          trackingId={trackingId}
           onClose={() => setFlowOpen(false)}
           onSubmitted={(review) => setSubmitted(review)}
         />

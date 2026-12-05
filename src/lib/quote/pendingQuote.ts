@@ -86,10 +86,17 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 async function resolveIds(quote: PendingQuote) {
   let residenceScaleId = quote.residenceScaleId;
   let eliteServices = quote.eliteServices;
+  let residenceScalesUnavailable = false;
 
   if (!residenceScaleId) {
     const scales = await quoteApi.getResidenceScales();
-    residenceScaleId = scales.find((s) => sameName(s.name, quote.propertyTypeName))?.id ?? null;
+    if (scales.length === 0) {
+      // Distinct from "no name matched" below: with zero scales returned, reselecting the
+      // property type can never help - there's nothing to match against.
+      residenceScalesUnavailable = true;
+    } else {
+      residenceScaleId = scales.find((s) => sameName(s.name, quote.propertyTypeName))?.id ?? null;
+    }
   }
   if (!eliteServices.length) {
     const services = await quoteApi.getEliteServices();
@@ -98,13 +105,17 @@ async function resolveIds(quote: PendingQuote) {
       isSelected: !!quote.eliteServiceName && sameName(s.name, quote.eliteServiceName),
     }));
   }
-  return { residenceScaleId, eliteServices };
+  return { residenceScaleId, eliteServices, residenceScalesUnavailable };
 }
 
 export async function submitPendingQuote(quote: PendingQuote, guestEmail: string | null) {
-  const { residenceScaleId, eliteServices } = await resolveIds(quote);
+  const { residenceScaleId, eliteServices, residenceScalesUnavailable } = await resolveIds(quote);
   if (!residenceScaleId) {
-    throw new Error("We couldn't match your property type. Please reselect it and try again.");
+    throw new Error(
+      residenceScalesUnavailable
+        ? "Property types aren't available right now. Please try again in a few minutes."
+        : "We couldn't match your property type. Please reselect it and try again."
+    );
   }
 
   const payload = {

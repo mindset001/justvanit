@@ -14,7 +14,7 @@ import {
 } from "@/lib/api/partners";
 import { getErrorMessage } from "@/lib/api/errors";
 
-const VEHICLE_TYPES = [
+export const VEHICLE_TYPES = [
   "Small Van",
   "Luton Van (Tail Lift)",
   "7.5 Tonne Truck",
@@ -22,7 +22,7 @@ const VEHICLE_TYPES = [
   "Articulated Lorry",
 ];
 
-const CITIES = [
+export const CITIES = [
   "London",
   "Manchester",
   "Birmingham",
@@ -113,11 +113,13 @@ function Field({
 
 
 function isStep1Valid(form: FormState) {
-  return Boolean(form.businessEmail.trim() && form.companyName.trim() && form.mediaFileName.trim());
+  return Boolean(
+    form.businessEmail.trim() && form.companyName.trim() && form.companyRegNo.trim() && form.mediaFileName.trim()
+  );
 }
 
 function isStep2Valid(form: FormState) {
-  return Boolean(form.baseHourlyRate.trim());
+  return Boolean(form.baseHourlyRate.trim()) && form.operationalBounds.length > 0;
 }
 
 function isStep3Valid(form: FormState) {
@@ -158,6 +160,7 @@ export function PartnerForm() {
           companyHouseRegistrationNumber: form.companyRegNo.trim(),
           insuranceFile: mediaFile,
           fleetCapabilitiesIds: fleetId ? [fleetId] : [],
+          operationalBounds: form.operationalBounds,
           baseHourlyRate: form.baseHourlyRate.trim(),
           mileageRate: form.mileageRate.trim() || "0",
         })
@@ -261,13 +264,13 @@ export function PartnerForm() {
                   className={`${INPUT_CLASS} ${errorClass(showErrors && !form.companyName.trim())}`}
                 />
               </Field>
-              <Field label="Companies House Reg. No.">
+              <Field label="Companies House Reg. No." required>
                 <input
                   type="text"
                   placeholder="e.g. 12345678"
                   value={form.companyRegNo}
                   onChange={(e) => update("companyRegNo", e.target.value)}
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} ${errorClass(showErrors && !form.companyRegNo.trim())}`}
                 />
               </Field>
             </div>
@@ -340,7 +343,7 @@ export function PartnerForm() {
               />
             </Field>
 
-            <Field label="Select Operational Bounds">
+            <Field label="Select Operational Bounds" required>
               <div className="relative">
                 <button
                   type="button"

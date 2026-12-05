@@ -4,12 +4,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/landing/Header";
 import { RecoveryFlow } from "./RecoveryFlow";
+import { trackingApi } from "@/lib/api/tracking";
+import { ApiError } from "@/lib/api/client";
 
+// Kept as a fallback for when the live check can't be reached at all (network/5xx) - so a
+// flaky backend doesn't block a legitimate code. A real "Not found" response from the API is
+// trusted as-is and shows the wrong-code flow.
 const VALID_DEMO_CODE = "JV-88291";
 
 export function TrackingHero() {
   const [trackingNumber, setTrackingNumber] = useState("");
   const [recovery, setRecovery] = useState<"wrong-code" | "email" | null>(null);
+  const [checking, setChecking] = useState(false);
   const router = useRouter();
 
   return (
@@ -32,14 +38,28 @@ export function TrackingHero() {
 
         <form
           className="mt-8 text-left"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const value = trackingNumber.trim();
-            if (value && value.toUpperCase() !== VALID_DEMO_CODE) {
-              setRecovery("wrong-code");
+            if (!value) {
+              router.push(`/tracking/dashboard/${VALID_DEMO_CODE}`);
               return;
             }
-            router.push(`/tracking/dashboard/${value || VALID_DEMO_CODE}`);
+
+            setChecking(true);
+            try {
+              await trackingApi.validateTrackingNumber(value);
+              router.push(`/tracking/dashboard/${value}`);
+            } catch (err) {
+              if (err instanceof ApiError) {
+                setRecovery("wrong-code");
+              } else {
+                // Couldn't reach the API at all - don't block a legitimate code over a network blip.
+                router.push(`/tracking/dashboard/${value}`);
+              }
+            } finally {
+              setChecking(false);
+            }
           }}
         >
           <label className="text-xs font-semibold text-white/90">Tracking Number</label>
@@ -53,9 +73,10 @@ export function TrackingHero() {
             />
             <button
               type="submit"
-              className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-600 transition-colors hover:bg-zinc-100"
+              disabled={checking}
+              className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-600 transition-colors hover:bg-zinc-100 disabled:opacity-60"
             >
-              Track Now
+              {checking ? "Checking..." : "Track Now"}
             </button>
           </div>
           <p className="mt-2 text-right text-xs text-white/60">

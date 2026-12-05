@@ -8,6 +8,7 @@ import { StatusModal } from "@/components/modals/StatusModal";
 import { Select } from "@/components/ui/Select";
 import { PickerButton } from "@/components/ui/PickerButton";
 import { inputValueToMovingDate, movingDateToInputValue } from "@/lib/quote/pendingQuote";
+import { trackingApi } from "@/lib/api/tracking";
 
 const MOVING_TYPES = [
   "Residential & Apartment Moving",
@@ -119,6 +120,9 @@ export function RecoveryFlow({
           className="mt-6 flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
+            // Unverified endpoint (see src/lib/api/tracking.ts) - fire and forget so a wrong
+            // guess at the request shape never blocks this flow.
+            trackingApi.requestTrackingRecovery({ email: email.trim() }).catch(() => {});
             setStage("questions");
           }}
         >

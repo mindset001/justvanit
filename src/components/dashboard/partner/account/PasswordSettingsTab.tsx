@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { SuccessModal } from "../SuccessModal";
+import { partnerAccountApi } from "@/lib/api/partnerAccount";
+import { getErrorMessage } from "@/lib/api/errors";
 
 const REQUIREMENTS = [
   "One Special Character",
@@ -55,6 +57,7 @@ export function PasswordSettingsTab() {
   const [confirm, setConfirm] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <div>
@@ -65,7 +68,7 @@ export function PasswordSettingsTab() {
 
         <form
           className="mt-5 flex flex-col gap-5"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!current.trim() || !next.trim() || !confirm.trim()) {
               setError("Please fill in all fields before updating your password.");
@@ -76,7 +79,23 @@ export function PasswordSettingsTab() {
               return;
             }
             setError(null);
-            setShowSuccess(true);
+            setSubmitting(true);
+            try {
+              // PUT change-password is unverified - see src/lib/api/partnerAccount.ts.
+              await partnerAccountApi.changePassword({
+                currentPassword: current,
+                newPassword: next,
+                confirmPassword: confirm,
+              });
+              setCurrent("");
+              setNext("");
+              setConfirm("");
+              setShowSuccess(true);
+            } catch (err) {
+              setError(getErrorMessage(err));
+            } finally {
+              setSubmitting(false);
+            }
           }}
         >
           <PasswordField
@@ -111,9 +130,10 @@ export function PasswordSettingsTab() {
 
           <button
             type="submit"
-            className="mt-1 w-fit rounded-full bg-indigo-600 px-10 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={submitting}
+            className="mt-1 w-fit rounded-full bg-indigo-600 px-10 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
           >
-            Update
+            {submitting ? "Updating..." : "Update"}
           </button>
         </form>
       </div>

@@ -5,13 +5,17 @@ import { Star } from "lucide-react";
 import { Modal } from "@/components/modals/Modal";
 import { StatusModal } from "@/components/modals/StatusModal";
 import { Switch } from "@/components/modals/Switch";
+import { trackingApi } from "@/lib/api/tracking";
+import { getErrorMessage } from "@/lib/api/errors";
 
 type Stage = "prompt" | "form" | "submitted";
 
 export function ReviewFlow({
+  trackingId,
   onClose,
   onSubmitted,
 }: {
+  trackingId: string;
   onClose: () => void;
   onSubmitted: (review: { text: string; rating: number; anonymous: boolean }) => void;
 }) {
@@ -19,6 +23,8 @@ export function ReviewFlow({
   const [text, setText] = useState("");
   const [rating, setRating] = useState(0);
   const [anonymous, setAnonymous] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (stage === "prompt") {
     return (
@@ -51,10 +57,27 @@ export function ReviewFlow({
 
       <form
         className="mt-6 flex flex-col gap-5"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          onSubmitted({ text, rating: rating || 4, anonymous });
-          setStage("submitted");
+          const finalRating = rating || 4;
+          setError(null);
+          setSubmitting(true);
+          try {
+            // Unverified endpoint (see src/lib/api/tracking.ts) - no token available to confirm
+            // the field names, so a real failure is surfaced instead of assumed away.
+            await trackingApi.submitReview({
+              jobId: trackingId,
+              rating: finalRating,
+              comment: text,
+              isAnonymous: anonymous,
+            });
+            onSubmitted({ text, rating: finalRating, anonymous });
+            setStage("submitted");
+          } catch (err) {
+            setError(getErrorMessage(err));
+          } finally {
+            setSubmitting(false);
+          }
         }}
       >
         <label className="flex flex-col gap-2">
@@ -87,11 +110,14 @@ export function ReviewFlow({
           <Switch checked={anonymous} onChange={setAnonymous} />
         </div>
 
+        {error && <p className="text-sm font-medium text-red-500">{error}</p>}
+
         <button
           type="submit"
-          className="rounded-full bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+          disabled={submitting}
+          className="rounded-full bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
         >
-          Submit Review
+          {submitting ? "Submitting..." : "Submit Review"}
         </button>
       </form>
     </Modal>

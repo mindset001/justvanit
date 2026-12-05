@@ -60,4 +60,8 @@ export const api = {
   put: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: "PUT", body: data !== undefined ? JSON.stringify(data) : undefined }),
   postForm: <T>(path: string, data: FormData) => request<T>(path, { method: "POST", body: data }),
+  // For endpoints that return a list: a 2xx with no body (e.g. 204 No Content, which this API
+  // sends for some "no results" cases) otherwise resolves as `null`, which breaks any caller that
+  // does `list.length` or `list.map(...)` without a guard. This guarantees an array either way.
+  getList: <T>(path: string) => request<T[] | null>(path, { method: "GET" }).then((data) => data ?? []),
 };

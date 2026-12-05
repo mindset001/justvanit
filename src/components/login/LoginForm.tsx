@@ -1,13 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { homePathFor } from "@/lib/auth/roles";
 import { getErrorMessage } from "@/lib/api/errors";
 import { FormError } from "@/components/ui/FormError";
+
+const SUCCESS_NOTICE: Record<string, string> = {
+  verified: "Your account is verified. You can now log in.",
+  reset: "Your password has been reset. Log in with your new password.",
+};
+
+function LoginNotice() {
+  const searchParams = useSearchParams();
+  const key = searchParams.get("verified") ? "verified" : searchParams.get("reset") ? "reset" : null;
+  if (!key) return null;
+  return <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{SUCCESS_NOTICE[key]}</p>;
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -42,6 +54,9 @@ export function LoginForm() {
       </p>
 
       <form className="mt-8 flex flex-col gap-4" onSubmit={handleSubmit}>
+        <Suspense fallback={null}>
+          <LoginNotice />
+        </Suspense>
         <FormError message={error} />
 
         <label className="flex flex-col gap-2">
@@ -88,6 +103,12 @@ export function LoginForm() {
           </div>
         </label>
 
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-sm font-medium text-indigo-600 underline hover:text-indigo-700">
+            Forgot password?
+          </Link>
+        </div>
+
         <div className="mt-4 flex justify-end">
           <button
             type="submit"
@@ -103,6 +124,10 @@ export function LoginForm() {
       <div className="mt-8 flex flex-col items-center gap-3 border-t border-zinc-100 pt-6 text-center text-sm text-zinc-500">
         <p>
           I don&apos;t have an account?{" "}
+          <Link href="/signup" className="font-medium text-indigo-600 underline hover:text-indigo-700">
+            Sign Up
+          </Link>{" "}
+          or{" "}
           <Link href="/become-a-partner/signup" className="font-medium text-indigo-600 underline hover:text-indigo-700">
             Become a Partner
           </Link>

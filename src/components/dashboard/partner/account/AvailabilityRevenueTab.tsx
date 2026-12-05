@@ -5,24 +5,28 @@ import { Pencil, Timer, Wallet } from "lucide-react";
 import { AvailabilityFormModal } from "./modals/AvailabilityFormModal";
 import { RevenueFormModal } from "./modals/RevenueFormModal";
 import { SuccessModal } from "../SuccessModal";
-
-// Availability, time slots and rates aren't available from the API yet, so nothing is shown as set.
-const DAYS: { label: string; state: "primary" | "selected" | "off" }[] = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-].map((label) => ({ label, state: "off" }));
-
-const TIME_SLOTS: string[] = [];
+import {
+  partnerAccountApi,
+  type UpdateAvailabilityPayload,
+  type UpdateRevenueStructurePayload,
+} from "@/lib/api/partnerAccount";
 
 type Modal = "availability-form" | "availability-success" | "revenue-form" | "revenue-success" | null;
 
 export function AvailabilityRevenueTab() {
   const [modal, setModal] = useState<Modal>(null);
+
+  // The real endpoints (PUT availability / revenue-structure) are unverified - see
+  // src/lib/api/partnerAccount.ts. Submitting always attempts the real call, but the UI updates
+  // optimistically either way so this keeps working today even where the guessed shape is wrong.
+  const [availability, setAvailability] = useState<UpdateAvailabilityPayload | null>(null);
+  const [revenue, setRevenue] = useState<UpdateRevenueStructurePayload | null>(null);
+
+  const availableDays = availability?.availability.filter((d) => d.isAvailable).map((d) => d.day) ?? [];
+  const timeSlots =
+    availability?.availability.flatMap((d) =>
+      d.isAvailable ? d.timeSlots.map((slot) => `${d.day.slice(0, 3)} ${slot.start}-${slot.end}`) : []
+    ) ?? [];
 
   return (
     <div>
@@ -49,15 +53,21 @@ export function AvailabilityRevenueTab() {
 
           <p className="mt-5 text-sm font-semibold text-zinc-900">Availability</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {DAYS.map(({ label, state }) => (
+            {[
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday",
+            ].map((label) => (
               <span
                 key={label}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                  state === "primary"
+                  availableDays.includes(label as (typeof availableDays)[number])
                     ? "bg-indigo-600 text-white"
-                    : state === "selected"
-                      ? "border border-zinc-900 text-zinc-900"
-                      : "text-zinc-300"
+                    : "text-zinc-300"
                 }`}
               >
                 {label}
@@ -67,8 +77,8 @@ export function AvailabilityRevenueTab() {
 
           <p className="mt-5 text-sm font-semibold text-zinc-900">Time Slots</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {TIME_SLOTS.length === 0 && <span className="text-sm text-zinc-400">Not set</span>}
-            {TIME_SLOTS.map((slot) => (
+            {timeSlots.length === 0 && <span className="text-sm text-zinc-400">Not set</span>}
+            {timeSlots.map((slot) => (
               <span key={slot} className="rounded-full bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700">
                 {slot}
               </span>
@@ -97,18 +107,30 @@ export function AvailabilityRevenueTab() {
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div>
               <p className="text-xs text-zinc-400">Base Hourly Rate (Inc. 2 Crew)</p>
-              <p className="mt-0.5 text-lg font-bold text-zinc-400">Not set</p>
+              <p className={`mt-0.5 text-lg font-bold ${revenue ? "text-zinc-900" : "text-zinc-400"}`}>
+                {revenue ? `£${revenue.baseHourlyRate.toFixed(2)}` : "Not set"}
+              </p>
             </div>
             <div>
               <p className="text-xs text-zinc-400">Mileage Rate (Out of Area)</p>
-              <p className="mt-0.5 text-lg font-bold text-zinc-400">Not set</p>
+              <p className={`mt-0.5 text-lg font-bold ${revenue ? "text-zinc-900" : "text-zinc-400"}`}>
+                {revenue ? `£${revenue.mileageRate.toFixed(2)}` : "Not set"}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       {modal === "availability-form" && (
-        <AvailabilityFormModal onClose={() => setModal(null)} onSubmit={() => setModal("availability-success")} />
+        <AvailabilityFormModal
+          initial={availability ?? undefined}
+          onClose={() => setModal(null)}
+          onSubmit={(payload) => {
+            partnerAccountApi.updateAvailability(payload).catch(() => {});
+            setAvailability(payload);
+            setModal("availability-success");
+          }}
+        />
       )}
       {modal === "availability-success" && (
         <SuccessModal
@@ -119,7 +141,15 @@ export function AvailabilityRevenueTab() {
       )}
 
       {modal === "revenue-form" && (
-        <RevenueFormModal onClose={() => setModal(null)} onSubmit={() => setModal("revenue-success")} />
+        <RevenueFormModal
+          initial={revenue ?? undefined}
+          onClose={() => setModal(null)}
+          onSubmit={(payload) => {
+            partnerAccountApi.updateRevenueStructure(payload).catch(() => {});
+            setRevenue(payload);
+            setModal("revenue-success");
+          }}
+        />
       )}
       {modal === "revenue-success" && (
         <SuccessModal

@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { FormModalShell, Field, FIELD_CLASS } from "./FormModalShell";
+import type { UpdateCompanyProfilePayload } from "@/lib/api/partnerAccount";
 
 export function UpdateCompanyProfileModal({
+  initial,
   onClose,
   onSubmit,
 }: {
+  initial?: Partial<UpdateCompanyProfilePayload>;
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (payload: UpdateCompanyProfilePayload) => void;
 }) {
-  const [companyName, setCompanyName] = useState("");
-  const [regNo, setRegNo] = useState("");
-  const [phone, setPhone] = useState("");
+  const [companyName, setCompanyName] = useState(initial?.companyName ?? "");
+  const [regNo, setRegNo] = useState(initial?.companyHouseRegistrationNumber ?? "");
+  const [phone, setPhone] = useState(initial?.phoneNumber ?? "");
 
   return (
     <FormModalShell
@@ -21,7 +24,9 @@ export function UpdateCompanyProfileModal({
       sectionTitle="Company Information"
       description="Provide your Business / Company account details to process your payout"
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={() =>
+        onSubmit({ companyName: companyName.trim(), companyHouseRegistrationNumber: regNo.trim(), phoneNumber: phone.trim() })
+      }
     >
       <Field label="Registered Company Name" required>
         <input

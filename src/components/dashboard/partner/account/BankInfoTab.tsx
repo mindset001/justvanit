@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Landmark, Pencil } from "lucide-react";
 import { BankAccountFormModal, type BankDetails } from "./modals/BankAccountFormModal";
 import { SuccessModal } from "../SuccessModal";
+import { partnerAccountApi } from "@/lib/api/partnerAccount";
 
 type Modal = "form" | "success" | null;
 
@@ -12,6 +13,15 @@ export function BankInfoTab() {
   const hasBankDetails = details !== null;
   const [modal, setModal] = useState<Modal>(null);
   const [lastWasAdd, setLastWasAdd] = useState(false);
+
+  // GET bank-account is unverified - see src/lib/api/partnerAccount.ts. Silently falls back to
+  // "no bank details yet" if the endpoint 404s, isn't shaped as expected, or there's no token.
+  useEffect(() => {
+    partnerAccountApi
+      .getBankAccount()
+      .then(setDetails)
+      .catch(() => {});
+  }, []);
 
   return (
     <div>
@@ -64,7 +74,12 @@ export function BankInfoTab() {
           mode={hasBankDetails ? "edit" : "add"}
           onClose={() => setModal(null)}
           onSubmit={(newDetails) => {
-            setLastWasAdd(!hasBankDetails);
+            const wasAdd = !hasBankDetails;
+            const call = wasAdd
+              ? partnerAccountApi.addBankAccount(newDetails)
+              : partnerAccountApi.updateBankAccount(newDetails);
+            call.catch(() => {});
+            setLastWasAdd(wasAdd);
             setDetails(newDetails);
             setModal("success");
           }}

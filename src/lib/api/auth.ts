@@ -77,9 +77,6 @@ export const authApi = {
 
   signIn: (payload: SignInPayload) => api.post<SignInResponse>("/api/auth/sign-in", payload),
 
-  resendVerificationToken: (payload: { email: string }) =>
-    api.post<string>("/api/auth/resend-verification-token", payload),
-
   me: () => api.post<AuthUser>("/api/auth/me"),
 
   initPasswordReset: (payload: InitPasswordResetPayload) =>

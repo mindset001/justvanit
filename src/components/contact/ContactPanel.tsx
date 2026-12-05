@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Clock, Mail, MapPin, Phone, User } from "lucide-react";
 import { MapPlaceholder } from "./MapPlaceholder";
+import { marketingApi } from "@/lib/api/marketing";
+import { getErrorMessage } from "@/lib/api/errors";
 
 const CONTACT_ROWS = [
   { icon: Phone, label: "+441 5985 55446" },
@@ -49,6 +51,8 @@ export function ContactPanel() {
   const [form, setForm] = useState<ContactFormState>(INITIAL_STATE);
   const [showErrors, setShowErrors] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const update = <K extends keyof ContactFormState>(key: K, value: ContactFormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -91,14 +95,26 @@ export function ContactPanel() {
 
             <form
               className="mt-6 flex flex-col gap-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!isContactFormValid(form)) {
                   setShowErrors(true);
                   return;
                 }
                 setShowErrors(false);
-                setSubmitted(true);
+                setError(null);
+                setSubmitting(true);
+                try {
+                  // Unverified endpoint (see src/lib/api/marketing.ts) - a real failure is
+                  // surfaced instead of assumed away.
+                  await marketingApi.submitContactForm(form);
+                  setSubmitted(true);
+                  setForm(INITIAL_STATE);
+                } catch (err) {
+                  setError(getErrorMessage(err));
+                } finally {
+                  setSubmitting(false);
+                }
               }}
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -187,11 +203,14 @@ export function ContactPanel() {
                 </p>
               )}
 
+              {error && <p className="text-sm font-medium text-red-500">{error}</p>}
+
               <button
                 type="submit"
-                className="mt-1 inline-flex w-fit items-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                disabled={submitting}
+                className="mt-1 inline-flex w-fit items-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
               >
-                Send Message
+                {submitting ? "Sending..." : "Send Message"}
               </button>
 
               {submitted && (
