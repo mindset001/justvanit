@@ -44,6 +44,7 @@ export type UpdateOperationalInfoPayload = {
 
 export type BankAccount = {
   accountName: string;
+  bankName: string;
   sortCode: string;
   accountNumber: string;
 };

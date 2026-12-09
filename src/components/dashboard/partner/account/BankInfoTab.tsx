@@ -48,6 +48,9 @@ export function BankInfoTab() {
           {details ? (
             <div>
               <p className="text-sm text-zinc-500">
+                Bank: <span className="font-semibold text-zinc-900">{details.bankName}</span>
+              </p>
+              <p className="text-sm text-zinc-500">
                 Account Name: <span className="font-semibold text-zinc-900">{details.accountName}</span>
               </p>
               <p className="text-sm text-zinc-500">
@@ -72,6 +75,7 @@ export function BankInfoTab() {
       {modal === "form" && (
         <BankAccountFormModal
           mode={hasBankDetails ? "edit" : "add"}
+          initial={details ?? undefined}
           onClose={() => setModal(null)}
           onSubmit={(newDetails) => {
             const wasAdd = !hasBankDetails;

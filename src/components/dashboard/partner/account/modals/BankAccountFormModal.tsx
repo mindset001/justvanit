@@ -1,26 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormModalShell, Field, FIELD_CLASS } from "./FormModalShell";
+import { Select } from "@/components/ui/Select";
+import { publicReferenceApi } from "@/lib/api/publicReference";
+
+// Static fallback, shaped like the live bank-list response, for when that call fails.
+const FALLBACK_BANKS = ["Barclays Bank UK PLC", "HSBC UK Bank plc", "Lloyds Banking Group", "NatWest Group"];
 
 export type BankDetails = {
   accountName: string;
+  bankName: string;
   sortCode: string;
   accountNumber: string;
 };
 
 export function BankAccountFormModal({
   mode,
+  initial,
   onClose,
   onSubmit,
 }: {
   mode: "add" | "edit";
+  initial?: Partial<BankDetails>;
   onClose: () => void;
   onSubmit: (details: BankDetails) => void;
 }) {
-  const [accountName, setAccountName] = useState("");
-  const [sortCode, setSortCode] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
+  const [accountName, setAccountName] = useState(initial?.accountName ?? "");
+  const [bankName, setBankName] = useState(initial?.bankName ?? "");
+  const [sortCode, setSortCode] = useState(initial?.sortCode ?? "");
+  const [accountNumber, setAccountNumber] = useState(initial?.accountNumber ?? "");
+  const [banks, setBanks] = useState<string[]>([]);
+
+  useEffect(() => {
+    publicReferenceApi
+      .getBankList()
+      .then((res) => setBanks(res.banks.map((b) => b.bankName)))
+      .catch(() => {});
+  }, []);
+
+  const bankOptions = banks.length ? banks : FALLBACK_BANKS;
 
   return (
     <FormModalShell
@@ -28,8 +47,17 @@ export function BankAccountFormModal({
       sectionTitle="Bank Information"
       description="Provide your Business / Company account details to process your payout"
       onClose={onClose}
-      onSubmit={() => onSubmit({ accountName, sortCode, accountNumber })}
+      onSubmit={() => onSubmit({ accountName, bankName, sortCode, accountNumber })}
     >
+      <Field label="Bank Name" required>
+        <Select
+          value={bankName}
+          onChange={setBankName}
+          options={bankOptions}
+          placeholder="Select your bank"
+          triggerClassName={FIELD_CLASS}
+        />
+      </Field>
       <Field label="Account Name" required>
         <input
           type="text"

@@ -12,6 +12,7 @@ import {
   partnersApi,
   type FleetCapability,
 } from "@/lib/api/partners";
+import { publicReferenceApi } from "@/lib/api/publicReference";
 import { getErrorMessage } from "@/lib/api/errors";
 
 export const VEHICLE_TYPES = [
@@ -132,6 +133,7 @@ export function PartnerForm() {
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [fleetCapabilities, setFleetCapabilities] = useState<FleetCapability[]>([]);
+  const [liveCities, setLiveCities] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [availability, setAvailability] = useState<Availability>(INITIAL_AVAILABILITY);
@@ -141,11 +143,13 @@ export function PartnerForm() {
 
   useEffect(() => {
     partnersApi.getFleetCapabilities().then(setFleetCapabilities).catch(() => {});
+    publicReferenceApi.getMovingLookups().then((lookups) => setLiveCities(lookups.cities)).catch(() => {});
   }, []);
 
   const vehicleOptions = fleetCapabilities.length
     ? fleetCapabilities.map((f) => f.vehicleType)
     : VEHICLE_TYPES;
+  const cityOptions = liveCities.length ? liveCities : CITIES;
 
   const register = async () => {
     if (!mediaFile) return;
@@ -359,7 +363,7 @@ export function PartnerForm() {
                 </button>
                 {citiesOpen && (
                   <div className="absolute z-10 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-zinc-200 bg-white p-2 shadow-lg">
-                    {CITIES.map((city) => (
+                    {cityOptions.map((city) => (
                       <label
                         key={city}
                         className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50"

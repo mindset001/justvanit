@@ -1,15 +1,35 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays, ChevronDown, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SUPPORT_TICKETS } from "@/lib/supportTickets";
 import Map from "../../../../../public/images/map.jpg";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
+import { publicReferenceApi, type SupportContactInfo } from "@/lib/api/publicReference";
+
+const STATIC_CONTACT = {
+  phone: "+441 5985 55446",
+  email: "Support@JustVanIt.uk",
+  hours: "Monday- Saturday, 9:00am - 7:00pm. Sunday, 11:00am - 5:00pm.",
+};
 
 export function SupportCentre({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
   const displayName = companyName ?? profile.name;
+  const [liveContact, setLiveContact] = useState<SupportContactInfo | null>(null);
+
+  // Live fields only override the static defaults when non-empty - the backend currently
+  // returns blank phone/hours/website, which would otherwise regress the display to nothing.
+  useEffect(() => {
+    publicReferenceApi.getSupportContactInfo().then(setLiveContact).catch(() => {});
+  }, []);
+
+  const phone = liveContact?.phone || STATIC_CONTACT.phone;
+  const email = liveContact?.email || STATIC_CONTACT.email;
+  const hours = liveContact?.hours || STATIC_CONTACT.hours;
+  const website = liveContact?.website || "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,13 +106,13 @@ export function SupportCentre({ companyName }: { companyName?: string }) {
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
                 <Phone className="size-4" />
               </span>
-              <span className="text-sm font-semibold text-zinc-900">+441 5985 55446</span>
+              <span className="text-sm font-semibold text-zinc-900">{phone}</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
                 <Mail className="size-4" />
               </span>
-              <span className="text-sm font-semibold text-zinc-900">Support@JustVanIt.uk</span>
+              <span className="text-sm font-semibold text-zinc-900">{email}</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
@@ -104,10 +124,16 @@ export function SupportCentre({ companyName }: { companyName?: string }) {
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
                 <Clock className="size-4" />
               </span>
-              <span className="text-sm font-semibold text-zinc-900">
-                Monday- Saturday, 9:00am - 7:00pm. Sunday, 11:00am - 5:00pm.
-              </span>
+              <span className="text-sm font-semibold text-zinc-900">{hours}</span>
             </div>
+            {website && (
+              <div className="flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
+                  <Globe className="size-4" />
+                </span>
+                <span className="text-sm font-semibold text-zinc-900">{website}</span>
+              </div>
+            )}
           </div>
 
           <div className="relative mt-5 h-56 w-full overflow-hidden rounded-2xl bg-slate-100">

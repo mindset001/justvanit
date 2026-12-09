@@ -15,11 +15,18 @@ export type MovingLookups = {
   cities: string[];
 };
 
-// Confirmed live against the real API (2026-11-09). support/contact-info (same "PublicReference"
-// tag) could not be reached at all at that time (connection failure, not a JSON error) and isn't
-// wired here yet.
+export type SupportContactInfo = {
+  email: string;
+  phone: string;
+  hours: string;
+  website: string;
+};
+
+// All three confirmed live as of 2026-12-09.
 export const publicReferenceApi = {
   getBankList: () => api.get<BankListResponse>("/api/partner/account/bank-list"),
 
   getMovingLookups: () => api.get<MovingLookups>("/api/partner/account/moving-lookups"),
+
+  getSupportContactInfo: () => api.get<SupportContactInfo>("/api/partner/support/contact-info"),
 };

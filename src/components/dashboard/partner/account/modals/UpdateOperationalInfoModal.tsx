@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormModalShell, Field } from "./FormModalShell";
 import { MultiSelect } from "@/components/ui/MultiSelect";
-import { MOVING_TYPES } from "@/components/landing/QuoteForm";
 import { CITIES, VEHICLE_TYPES } from "@/components/landing/PartnerForm";
+import { publicReferenceApi, type MovingLookups } from "@/lib/api/publicReference";
 import type { UpdateOperationalInfoPayload } from "@/lib/api/partnerAccount";
 
 const FIELD_CLASS =
   "w-full rounded-xl border border-zinc-200 py-3.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+
+// Static fallback, shaped like the live moving-lookups response, for when that call fails.
+const FALLBACK_SERVICES = ["Man and Van", "Full Moving Service", "Packing Service", "Storage"];
 
 export function UpdateOperationalInfoModal({
   initial,
@@ -23,6 +26,15 @@ export function UpdateOperationalInfoModal({
   const [fleetSize, setFleetSize] = useState(initial?.fleetSize ? String(initial.fleetSize) : "");
   const [vehicles, setVehicles] = useState<string[]>(initial?.vehicles ?? []);
   const [operationalBound, setOperationalBound] = useState<string[]>(initial?.operationalBound ?? []);
+  const [lookups, setLookups] = useState<MovingLookups | null>(null);
+
+  useEffect(() => {
+    publicReferenceApi.getMovingLookups().then(setLookups).catch(() => {});
+  }, []);
+
+  const serviceOptions = lookups?.services.length ? lookups.services : FALLBACK_SERVICES;
+  const vehicleOptions = lookups?.vehicleTypes.length ? lookups.vehicleTypes : VEHICLE_TYPES;
+  const cityOptions = lookups?.cities.length ? lookups.cities : CITIES;
 
   return (
     <FormModalShell
@@ -38,8 +50,8 @@ export function UpdateOperationalInfoModal({
         <MultiSelect
           value={movingServices}
           onChange={setMovingServices}
-          options={MOVING_TYPES}
-          placeholder="Select Moving Type"
+          options={serviceOptions}
+          placeholder="Select Moving Services"
           panelTitle="Moving Services"
           triggerClassName={FIELD_CLASS}
         />
@@ -58,7 +70,7 @@ export function UpdateOperationalInfoModal({
         <MultiSelect
           value={vehicles}
           onChange={setVehicles}
-          options={VEHICLE_TYPES}
+          options={vehicleOptions}
           placeholder="Select Moving Vehicles"
           panelTitle="Vehicles"
           triggerClassName={FIELD_CLASS}
@@ -68,7 +80,7 @@ export function UpdateOperationalInfoModal({
         <MultiSelect
           value={operationalBound}
           onChange={setOperationalBound}
-          options={CITIES}
+          options={cityOptions}
           placeholder="Select all cities you serve"
           panelTitle="Operational Bounds"
           triggerClassName={FIELD_CLASS}
