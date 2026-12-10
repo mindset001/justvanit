@@ -1,10 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
-import { TRANSACTIONS, type Transaction } from "@/lib/transactions";
+import { FormError } from "@/components/ui/FormError";
+import { partnerEarningsApi, type Transaction } from "@/lib/api/partnerEarnings";
+import { getErrorMessage } from "@/lib/api/errors";
 
 type SortKey = keyof Transaction;
+
+const PAGE_SIZE = 10;
 
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "jobId", label: "Job ID" },
@@ -18,6 +22,29 @@ export function TransactionsTable() {
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
+  const [page, setPage] = useState(0);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const fetchTransactions = () =>
+    partnerEarningsApi
+      .getTransactions({ page, pageSize: PAGE_SIZE })
+      .then((rows) => {
+        setTransactions(rows);
+        setHasMore(rows.length === PAGE_SIZE);
+      })
+      .catch((err) => setLoadError(getErrorMessage(err)));
+
+  useEffect(() => {
+    fetchTransactions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
+  const retry = () => {
+    setLoadError(null);
+    fetchTransactions();
+  };
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -29,7 +56,7 @@ export function TransactionsTable() {
   };
 
   const rows = useMemo(() => {
-    let result = TRANSACTIONS;
+    let result = transactions;
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       result = result.filter(
@@ -45,7 +72,7 @@ export function TransactionsTable() {
       });
     }
     return result;
-  }, [query, sortKey, sortAsc]);
+  }, [transactions, query, sortKey, sortAsc]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,6 +98,19 @@ export function TransactionsTable() {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load transactions. ${loadError}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-zinc-100">
         <table className="w-full min-w-[720px] text-left text-sm">
@@ -108,7 +148,7 @@ export function TransactionsTable() {
                 <td className="px-6 py-5 text-zinc-600">{t.date}</td>
               </tr>
             ))}
-            {!rows.length && (
+            {!rows.length && !loadError && (
               <tr>
                 <td colSpan={5} className="px-6 py-10 text-center text-sm text-zinc-400">
                   No transactions found.
@@ -123,21 +163,25 @@ export function TransactionsTable() {
         <label className="flex items-center gap-2 text-sm text-zinc-500">
           Rows per page
           <span className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-zinc-700">
-            1
+            {PAGE_SIZE}
             <ChevronDown className="size-3.5 text-zinc-400" />
           </span>
         </label>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50"
+            disabled={page === 0}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ChevronLeft className="size-4" />
             Previous
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50"
+            disabled={!hasMore}
+            onClick={() => setPage((p) => p + 1)}
+            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Next
             <ChevronRight className="size-4" />

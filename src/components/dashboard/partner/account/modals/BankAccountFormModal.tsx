@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { FormModalShell, Field, FIELD_CLASS } from "./FormModalShell";
 import { Select } from "@/components/ui/Select";
+import { FormError } from "@/components/ui/FormError";
 import { publicReferenceApi } from "@/lib/api/publicReference";
-
-// Static fallback, shaped like the live bank-list response, for when that call fails.
-const FALLBACK_BANKS = ["Barclays Bank UK PLC", "HSBC UK Bank plc", "Lloyds Banking Group", "NatWest Group"];
+import { getErrorMessage } from "@/lib/api/errors";
 
 export type BankDetails = {
   accountName: string;
@@ -31,15 +30,22 @@ export function BankAccountFormModal({
   const [sortCode, setSortCode] = useState(initial?.sortCode ?? "");
   const [accountNumber, setAccountNumber] = useState(initial?.accountNumber ?? "");
   const [banks, setBanks] = useState<string[]>([]);
+  const [banksError, setBanksError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchBanks = () =>
     publicReferenceApi
       .getBankList()
       .then((res) => setBanks(res.banks.map((b) => b.bankName)))
-      .catch(() => {});
+      .catch((err) => setBanksError(getErrorMessage(err)));
+
+  useEffect(() => {
+    fetchBanks();
   }, []);
 
-  const bankOptions = banks.length ? banks : FALLBACK_BANKS;
+  const retry = () => {
+    setBanksError(null);
+    fetchBanks();
+  };
 
   return (
     <FormModalShell
@@ -49,11 +55,24 @@ export function BankAccountFormModal({
       onClose={onClose}
       onSubmit={() => onSubmit({ accountName, bankName, sortCode, accountNumber })}
     >
+      {banksError && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load the bank list. ${banksError}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       <Field label="Bank Name" required>
         <Select
           value={bankName}
           onChange={setBankName}
-          options={bankOptions}
+          options={banks}
           placeholder="Select your bank"
           triggerClassName={FIELD_CLASS}
         />

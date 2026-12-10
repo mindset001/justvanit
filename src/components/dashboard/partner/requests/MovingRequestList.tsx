@@ -1,34 +1,56 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Search, Truck } from "lucide-react";
-import { MOVING_REQUESTS, type RequestStatus } from "@/lib/movingRequests";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search, Truck } from "lucide-react";
+import { partnerRequestsApi, type MovingRequest, type MovingRequestStatus } from "@/lib/api/partnerRequests";
+import { getErrorMessage } from "@/lib/api/errors";
+import { FormError } from "@/components/ui/FormError";
 import { RequestListCard } from "./RequestListCard";
 import { MonthlyInsights } from "./MonthlyInsights";
 
-const TABS: { key: RequestStatus; label: string }[] = [
+const TABS: { key: MovingRequestStatus; label: string }[] = [
   { key: "new", label: "New Request" },
   { key: "pending", label: "Pending Quote" },
   { key: "declined", label: "Declined Quote" },
 ];
 
 export function MovingRequestList() {
-  const [tab, setTab] = useState<RequestStatus>("new");
+  const [tab, setTab] = useState<MovingRequestStatus>("new");
   const [query, setQuery] = useState("");
+  const [requests, setRequests] = useState<MovingRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const fetchRequests = () =>
+    partnerRequestsApi
+      .getRequests()
+      .then(setRequests)
+      .catch((err) => setLoadError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    fetchRequests();
+  }, []);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError(null);
+    fetchRequests();
+  };
 
   const counts = useMemo(
     () => ({
-      new: MOVING_REQUESTS.filter((r) => r.status === "new").length,
-      pending: MOVING_REQUESTS.filter((r) => r.status === "pending").length,
-      declined: MOVING_REQUESTS.filter((r) => r.status === "declined").length,
+      new: requests.filter((r) => r.status === "new").length,
+      pending: requests.filter((r) => r.status === "pending").length,
+      declined: requests.filter((r) => r.status === "declined").length,
     }),
-    []
+    [requests]
   );
 
   const isSearching = query.trim().length > 0;
 
   const results = useMemo(() => {
-    const base = MOVING_REQUESTS.filter((r) => r.status === tab);
+    const base = requests.filter((r) => r.status === tab);
     if (!isSearching) return base;
     const q = query.trim().toLowerCase();
     return base.filter(
@@ -37,7 +59,7 @@ export function MovingRequestList() {
         r.from.toLowerCase().includes(q) ||
         r.to.toLowerCase().includes(q)
     );
-  }, [tab, query, isSearching]);
+  }, [requests, tab, query, isSearching]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,6 +79,19 @@ export function MovingRequestList() {
           <ChevronDown className="size-4 text-zinc-400" />
         </button>
       </div>
+
+      {loadError && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load requests. ${loadError}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-100">
@@ -121,8 +156,15 @@ export function MovingRequestList() {
           )}
 
           <div className="mt-4 flex flex-col gap-4">
-            {results.length ? (
-              results.map((request) => <RequestListCard key={request.id} request={request} />)
+            {loading ? (
+              <div className="flex items-center gap-2 rounded-2xl bg-white p-8 text-sm text-zinc-500 ring-1 ring-zinc-100">
+                <Loader2 className="size-4 animate-spin" />
+                Loading requests…
+              </div>
+            ) : results.length ? (
+              results.map((request) => (
+                <RequestListCard key={request.id} request={request} onActionSuccess={fetchRequests} />
+              ))
             ) : (
               <p className="rounded-2xl bg-white p-8 text-center text-sm text-zinc-400 ring-1 ring-zinc-100">
                 No requests found.

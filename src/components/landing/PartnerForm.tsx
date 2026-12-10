@@ -14,25 +14,7 @@ import {
 } from "@/lib/api/partners";
 import { publicReferenceApi } from "@/lib/api/publicReference";
 import { getErrorMessage } from "@/lib/api/errors";
-
-export const VEHICLE_TYPES = [
-  "Small Van",
-  "Luton Van (Tail Lift)",
-  "7.5 Tonne Truck",
-  "Transit Van",
-  "Articulated Lorry",
-];
-
-export const CITIES = [
-  "London",
-  "Manchester",
-  "Birmingham",
-  "Leeds",
-  "Glasgow",
-  "Bristol",
-  "Liverpool",
-  "Edinburgh",
-];
+import { FormError } from "../ui/FormError";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 type Day = (typeof DAYS)[number];
@@ -141,15 +123,25 @@ export function PartnerForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
+  const [lookupsError, setLookupsError] = useState<string | null>(null);
+
+  const fetchLookups = () =>
+    Promise.all([
+      partnersApi.getFleetCapabilities().then(setFleetCapabilities),
+      publicReferenceApi.getMovingLookups().then((lookups) => setLiveCities(lookups.cities)),
+    ]).catch((err) => setLookupsError(getErrorMessage(err)));
+
   useEffect(() => {
-    partnersApi.getFleetCapabilities().then(setFleetCapabilities).catch(() => {});
-    publicReferenceApi.getMovingLookups().then((lookups) => setLiveCities(lookups.cities)).catch(() => {});
+    fetchLookups();
   }, []);
 
-  const vehicleOptions = fleetCapabilities.length
-    ? fleetCapabilities.map((f) => f.vehicleType)
-    : VEHICLE_TYPES;
-  const cityOptions = liveCities.length ? liveCities : CITIES;
+  const loadLookups = () => {
+    setLookupsError(null);
+    fetchLookups();
+  };
+
+  const vehicleOptions = fleetCapabilities.map((f) => f.vehicleType);
+  const cityOptions = liveCities;
 
   const register = async () => {
     if (!mediaFile) return;
@@ -316,6 +308,19 @@ export function PartnerForm() {
 
         {step === 2 && (
           <>
+            {lookupsError && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <FormError message={`Couldn't load vehicle/city options. ${lookupsError}`} />
+                <button
+                  type="button"
+                  onClick={loadLookups}
+                  className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
             <Field label="Select Moving Service">
               <Select
                 value={form.movingService}

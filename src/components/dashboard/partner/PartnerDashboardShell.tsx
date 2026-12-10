@@ -40,7 +40,10 @@ export function PartnerDashboardShell({
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <PartnerTopbar section={active} onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
+        {/* Bottom padding reserves clearance for the fixed support button below, which grows
+            from size-14 to size-20 at sm: and would otherwise sit on top of trailing card
+            content on any viewport short enough for a card to reach the bottom. */}
+        <main className="flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28 lg:p-8 lg:pb-28">{children}</main>
       </div>
 
       <button

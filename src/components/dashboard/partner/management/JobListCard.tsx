@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { ArrowDown, Locate, Truck } from "lucide-react";
-import type { ManagedJob } from "@/lib/movingManagement";
+import type { ManagedJobSummary } from "@/lib/api/partnerJobs";
 
-export function JobListCard({ job }: { job: ManagedJob }) {
+export function JobListCard({ job }: { job: ManagedJobSummary }) {
   const router = useRouter();
   const payout = job.listNetPayout;
 

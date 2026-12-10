@@ -49,7 +49,7 @@ export function ProfileModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl">
         <div className="flex items-start justify-between">
           <p className="text-2xl font-bold text-zinc-900">Update Personal Profile</p>
           <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-400 hover:text-zinc-600">

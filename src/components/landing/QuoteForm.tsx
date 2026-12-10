@@ -29,60 +29,16 @@ import {
   toDepartureIso,
 } from "@/lib/quote/pendingQuote";
 import { PickerButton } from "../ui/PickerButton";
+import { FormError } from "../ui/FormError";
+import { getErrorMessage } from "@/lib/api/errors";
 
+// Used by PartnerForm's own (separate, non-live) "Moving Type" field — not a fallback for the
+// live lookup below, which no longer falls back to anything.
 export const MOVING_TYPES = [
   "Residential & Apartment Moving",
   "Office & Commercial Moving",
   "Piano & Specialty Moving",
   "Heavy & Storage Moving",
-];
-
-const PROPERTY_TYPES = [
-  "Studio Apartment",
-  "1-Bedroom Apartment/Flat",
-  "2-Bedroom Apartment/Flat",
-  "3-Bedroom Apartment/Flat",
-  "Terraced House",
-  "Semi-Detached House",
-  "Detached House",
-  "Bungalow",
-];
-
-const MOVING_ITEMS = [
-  "Bed Frame",
-  "Bed",
-  "Freezer",
-  "Sitting Room Chairs",
-  "Sofas",
-  "Dinning Table Set",
-  "Kitchen Appliances",
-  "Washing Machine",
-  "House Heater",
-  "Tv",
-  "Others",
-];
-
-const ACCESS_OPTIONS = [
-  "Lift Available",
-  "Narrow Staircase Access",
-  "Long walking distance to truck",
-  "Restricted moving hours",
-  "Permit required",
-];
-
-const ELITE_SERVICES = [
-  "Packing Service",
-  "Unpacking Service",
-  "Furniture Assembly",
-  "Cleaning Service",
-];
-
-const HANDLING_REQUIREMENTS = [
-  "Fragile items",
-  "Heavy lifting required",
-  "Disassembly & reassembly needed",
-  "Packing service required",
-  "Storage required",
 ];
 
 const TOTAL_STEPS = 3;
@@ -174,24 +130,33 @@ export function QuoteForm() {
   const [movingItemTypes, setMovingItemTypes] = useState<MovingItemType[]>([]);
   const [accessOptions, setAccessOptions] = useState<string[]>([]);
   const [handlingRequirements, setHandlingRequirements] = useState<string[]>([]);
+  const [lookupsError, setLookupsError] = useState<string | null>(null);
+
+  const fetchLookups = () =>
+    Promise.all([
+      quoteApi.getResidenceScales().then(setResidenceScales),
+      quoteApi.getEliteServices().then(setEliteServices),
+      quoteApi.getMovingTypes().then(setMovingTypes),
+      quoteApi.getMovingItems().then(setMovingItemTypes),
+      quoteApi.getAccessOptions().then(setAccessOptions),
+      quoteApi.getSpecialHandlingRequirements().then(setHandlingRequirements),
+    ]).catch((err) => setLookupsError(getErrorMessage(err)));
 
   useEffect(() => {
-    quoteApi.getResidenceScales().then(setResidenceScales).catch(() => {});
-    quoteApi.getEliteServices().then(setEliteServices).catch(() => {});
-    // These four currently 500 server-side (confirmed 2026-11-09); the .catch keeps the static
-    // fallback lists below in place until the backend issue is fixed.
-    quoteApi.getMovingTypes().then(setMovingTypes).catch(() => {});
-    quoteApi.getMovingItems().then(setMovingItemTypes).catch(() => {});
-    quoteApi.getAccessOptions().then(setAccessOptions).catch(() => {});
-    quoteApi.getSpecialHandlingRequirements().then(setHandlingRequirements).catch(() => {});
+    fetchLookups();
   }, []);
 
-  const propertyOptions = residenceScales.length ? residenceScales.map((s) => s.name) : PROPERTY_TYPES;
-  const eliteOptions = eliteServices.length ? eliteServices.map((s) => s.name) : ELITE_SERVICES;
-  const movingTypeOptions = movingTypes.length ? movingTypes : MOVING_TYPES;
-  const movingItemOptions = movingItemTypes.length ? movingItemTypes.map((i) => i.itemName) : MOVING_ITEMS;
-  const accessOptionOptions = accessOptions.length ? accessOptions : ACCESS_OPTIONS;
-  const handlingRequirementOptions = handlingRequirements.length ? handlingRequirements : HANDLING_REQUIREMENTS;
+  const loadLookups = () => {
+    setLookupsError(null);
+    fetchLookups();
+  };
+
+  const propertyOptions = residenceScales.map((s) => s.name);
+  const eliteOptions = eliteServices.map((s) => s.name);
+  const movingTypeOptions = movingTypes;
+  const movingItemOptions = movingItemTypes.map((i) => i.itemName);
+  const accessOptionOptions = accessOptions;
+  const handlingRequirementOptions = handlingRequirements;
 
   const savePendingQuote = () => {
     setPendingQuote({
@@ -261,6 +226,19 @@ export function QuoteForm() {
           }
         }}
       >
+        {lookupsError && (step === 1 || step === 2) && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <FormError message={`Couldn't load some form options. ${lookupsError}`} />
+            <button
+              type="button"
+              onClick={loadLookups}
+              className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {step === 1 && (
           <>
             <div className="grid grid-cols-2 gap-3">

@@ -4,31 +4,57 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, ChevronDown, Clock, Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { SUPPORT_TICKETS } from "@/lib/supportTickets";
 import Map from "../../../../../public/images/map.jpg";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 import { publicReferenceApi, type SupportContactInfo } from "@/lib/api/publicReference";
+import { partnerSupportApi, type SupportTicketSummary } from "@/lib/api/partnerSupport";
+import { FormError } from "@/components/ui/FormError";
+import { getErrorMessage } from "@/lib/api/errors";
 
-const STATIC_CONTACT = {
-  phone: "+441 5985 55446",
-  email: "Support@JustVanIt.uk",
-  hours: "Monday- Saturday, 9:00am - 7:00pm. Sunday, 11:00am - 5:00pm.",
-};
+function timeAgo(dateString: string) {
+  const diffMs = Date.now() - new Date(dateString).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 0) return "";
+  const minutes = Math.floor(diffMs / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
 
 export function SupportCentre({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
   const displayName = companyName ?? profile.name;
   const [liveContact, setLiveContact] = useState<SupportContactInfo | null>(null);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [tickets, setTickets] = useState<SupportTicketSummary[] | null>(null);
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
 
-  // Live fields only override the static defaults when non-empty - the backend currently
-  // returns blank phone/hours/website, which would otherwise regress the display to nothing.
+  const fetchContact = () =>
+    publicReferenceApi.getSupportContactInfo().then(setLiveContact).catch((err) => setContactError(getErrorMessage(err)));
+
+  const fetchTickets = () =>
+    partnerSupportApi.getTickets().then(setTickets).catch((err) => setTicketsError(getErrorMessage(err)));
+
   useEffect(() => {
-    publicReferenceApi.getSupportContactInfo().then(setLiveContact).catch(() => {});
+    fetchContact();
+    fetchTickets();
   }, []);
 
-  const phone = liveContact?.phone || STATIC_CONTACT.phone;
-  const email = liveContact?.email || STATIC_CONTACT.email;
-  const hours = liveContact?.hours || STATIC_CONTACT.hours;
+  const retryContact = () => {
+    setContactError(null);
+    fetchContact();
+  };
+
+  const retryTickets = () => {
+    setTicketsError(null);
+    setTickets(null);
+    fetchTickets();
+  };
+
+  const phone = liveContact?.phone || "Not provided";
+  const email = liveContact?.email || "Not provided";
+  const hours = liveContact?.hours || "Not provided";
   const website = liveContact?.website || "";
 
   return (
@@ -71,7 +97,26 @@ export function SupportCentre({ companyName }: { companyName?: string }) {
             </div>
           </div>
 
-          {SUPPORT_TICKETS.filter((t) => t.id !== "tx380273094u88").map((ticket) => (
+          {ticketsError && (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <FormError message={`Couldn't load tickets. ${ticketsError}`} />
+              <button
+                type="button"
+                onClick={retryTickets}
+                className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {!ticketsError && tickets && tickets.length === 0 && (
+            <p className="rounded-2xl bg-white p-6 text-sm text-zinc-500 shadow-sm ring-1 ring-zinc-100">
+              No tickets yet.
+            </p>
+          )}
+
+          {tickets?.map((ticket) => (
             <Link
               key={ticket.id}
               href={`/partner/dashboard/support/${ticket.id}`}
@@ -89,7 +134,7 @@ export function SupportCentre({ companyName }: { companyName?: string }) {
               </div>
               <p className="mt-2 text-sm font-bold text-zinc-900">{ticket.title}</p>
               <p className="mt-1 line-clamp-2 text-sm text-zinc-500">{ticket.preview}</p>
-              <p className="mt-3 text-xs text-zinc-400">{ticket.timeAgo}</p>
+              <p className="mt-3 text-xs text-zinc-400">{timeAgo(ticket.createdAt)}</p>
             </Link>
           ))}
         </div>
@@ -100,6 +145,19 @@ export function SupportCentre({ companyName }: { companyName?: string }) {
             We assist you in navigating your move, provide support throughout the process, and
             ensure your business continues to thrive.
           </p>
+
+          {contactError && (
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <FormError message={`Couldn't load contact info. ${contactError}`} />
+              <button
+                type="button"
+                onClick={retryContact}
+                className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           <div className="mt-5 flex flex-col gap-4">
             <div className="flex items-center gap-3">

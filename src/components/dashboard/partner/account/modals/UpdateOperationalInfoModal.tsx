@@ -3,15 +3,13 @@
 import { useEffect, useState } from "react";
 import { FormModalShell, Field } from "./FormModalShell";
 import { MultiSelect } from "@/components/ui/MultiSelect";
-import { CITIES, VEHICLE_TYPES } from "@/components/landing/PartnerForm";
+import { FormError } from "@/components/ui/FormError";
 import { publicReferenceApi, type MovingLookups } from "@/lib/api/publicReference";
+import { getErrorMessage } from "@/lib/api/errors";
 import type { UpdateOperationalInfoPayload } from "@/lib/api/partnerAccount";
 
 const FIELD_CLASS =
   "w-full rounded-xl border border-zinc-200 py-3.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
-
-// Static fallback, shaped like the live moving-lookups response, for when that call fails.
-const FALLBACK_SERVICES = ["Man and Van", "Full Moving Service", "Packing Service", "Storage"];
 
 export function UpdateOperationalInfoModal({
   initial,
@@ -27,14 +25,23 @@ export function UpdateOperationalInfoModal({
   const [vehicles, setVehicles] = useState<string[]>(initial?.vehicles ?? []);
   const [operationalBound, setOperationalBound] = useState<string[]>(initial?.operationalBound ?? []);
   const [lookups, setLookups] = useState<MovingLookups | null>(null);
+  const [lookupsError, setLookupsError] = useState<string | null>(null);
+
+  const fetchLookups = () =>
+    publicReferenceApi.getMovingLookups().then(setLookups).catch((err) => setLookupsError(getErrorMessage(err)));
 
   useEffect(() => {
-    publicReferenceApi.getMovingLookups().then(setLookups).catch(() => {});
+    fetchLookups();
   }, []);
 
-  const serviceOptions = lookups?.services.length ? lookups.services : FALLBACK_SERVICES;
-  const vehicleOptions = lookups?.vehicleTypes.length ? lookups.vehicleTypes : VEHICLE_TYPES;
-  const cityOptions = lookups?.cities.length ? lookups.cities : CITIES;
+  const retry = () => {
+    setLookupsError(null);
+    fetchLookups();
+  };
+
+  const serviceOptions = lookups?.services ?? [];
+  const vehicleOptions = lookups?.vehicleTypes ?? [];
+  const cityOptions = lookups?.cities ?? [];
 
   return (
     <FormModalShell
@@ -46,6 +53,19 @@ export function UpdateOperationalInfoModal({
         onSubmit({ movingServices, fleetSize: Number(fleetSize) || 0, vehicles, operationalBound })
       }
     >
+      {lookupsError && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load options. ${lookupsError}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       <Field label="Select Moving Service" required>
         <MultiSelect
           value={movingServices}

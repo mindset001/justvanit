@@ -33,7 +33,7 @@ export function EarningChart({
   hasData?: boolean;
   action?: React.ReactNode;
 }) {
-  const [activeIndex, setActiveIndex] = useState(6);
+  const [activeIndex, setActiveIndex] = useState(() => Math.min(6, Math.max(0, data.length - 1)));
 
   const points = data.map((d, i) => ({
     x: (i / (data.length - 1)) * CHART_W,

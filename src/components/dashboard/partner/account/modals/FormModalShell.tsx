@@ -23,7 +23,7 @@ export function FormModalShell({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className={`w-full ${widthClass} rounded-3xl bg-white p-8 shadow-2xl`}>
+      <div className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl`}>
         <div className="flex items-start justify-between">
           <p className="text-2xl font-bold text-zinc-900">{title}</p>
           <button

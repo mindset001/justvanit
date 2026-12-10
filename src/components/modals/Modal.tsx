@@ -15,7 +15,7 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl">
         <button
           type="button"
           onClick={onClose}

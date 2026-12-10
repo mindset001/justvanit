@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Search, Sparkles, Truck } from "lucide-react";
-import { MANAGED_JOBS, type JobStatus } from "@/lib/movingManagement";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Search, Truck } from "lucide-react";
+import { partnerJobsApi, type JobStatus, type ManagedJobSummary } from "@/lib/api/partnerJobs";
+import { getErrorMessage } from "@/lib/api/errors";
+import { FormError } from "@/components/ui/FormError";
 import { JobListCard } from "./JobListCard";
 import { StatCard } from "../StatCard";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
@@ -19,20 +21,40 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
 
   const [tab, setTab] = useState<JobStatus>("active");
   const [query, setQuery] = useState("");
+  const [jobs, setJobs] = useState<ManagedJobSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchJobs = () =>
+    partnerJobsApi
+      .getJobs()
+      .then(setJobs)
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  const retry = () => {
+    setLoading(true);
+    setError(null);
+    fetchJobs();
+  };
 
   const counts = useMemo(
     () => ({
-      active: MANAGED_JOBS.filter((j) => j.status === "active").length,
-      completed: MANAGED_JOBS.filter((j) => j.status === "completed").length,
-      cancelled: MANAGED_JOBS.filter((j) => j.status === "cancelled").length,
+      active: jobs.filter((j) => j.status === "active").length,
+      completed: jobs.filter((j) => j.status === "completed").length,
+      cancelled: jobs.filter((j) => j.status === "cancelled").length,
     }),
-    []
+    [jobs]
   );
 
   const isSearching = query.trim().length > 0;
 
   const results = useMemo(() => {
-    const base = MANAGED_JOBS.filter((j) => j.status === tab);
+    const base = jobs.filter((j) => j.status === tab);
     if (!isSearching) return base;
     const q = query.trim().toLowerCase();
     return base.filter(
@@ -41,7 +63,7 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
         j.from.toLowerCase().includes(q) ||
         j.to.toLowerCase().includes(q)
     );
-  }, [tab, query, isSearching]);
+  }, [jobs, tab, query, isSearching]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,26 +84,38 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Total Jobs" value="238" change="+15%" changeLabel="Vs Last Week" icon={Truck} hasData />
+      {error && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load jobs. ${error}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total Jobs" value={String(jobs.length)} change="" changeLabel="" icon={Truck} hasData={false} />
         <StatCard
           label="Completed Jobs"
-          value="234"
-          change="+15%"
-          changeLabel="Vs Last Week"
+          value={String(counts.completed)}
+          change=""
+          changeLabel=""
           icon={Truck}
-          hasData
+          hasData={false}
         />
-        <StatCard label="Active Jobs" value="4" change="+15%" changeLabel="Vs Last Week" icon={Truck} hasData />
+        <StatCard label="Active Jobs" value={String(counts.active)} change="" changeLabel="" icon={Truck} hasData={false} />
         <StatCard
           label="Declined & Cancel Jobs"
-          value="0"
-          change="+0%"
-          changeLabel="Vs Last Week"
+          value={String(counts.cancelled)}
+          change=""
+          changeLabel=""
           icon={Truck}
-          hasData
+          hasData={false}
         />
-        <StatCard label="Ratings" value="4.5" change="No. 15" changeLabel="Ranking" icon={Sparkles} hasData />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,7 +153,11 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
       )}
 
       <div className="flex flex-col gap-4">
-        {results.length ? (
+        {loading ? (
+          <p className="rounded-2xl bg-white p-8 text-center text-sm text-zinc-400 ring-1 ring-zinc-100">
+            Loading jobs…
+          </p>
+        ) : results.length ? (
           results.map((job) => <JobListCard key={job.id} job={job} />)
         ) : (
           <p className="rounded-2xl bg-white p-8 text-center text-sm text-zinc-400 ring-1 ring-zinc-100">

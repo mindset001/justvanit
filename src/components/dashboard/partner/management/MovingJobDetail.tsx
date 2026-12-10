@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Ban,
   CalendarClock,
@@ -19,8 +20,9 @@ import {
   Star,
   Truck,
 } from "lucide-react";
-import type { ManagedJob } from "@/lib/movingManagement";
-import { jobNetPayout } from "@/lib/movingManagement";
+import { partnerJobsApi, jobNetPayout, type ManagedJob } from "@/lib/api/partnerJobs";
+import { getErrorMessage } from "@/lib/api/errors";
+import { FormError } from "@/components/ui/FormError";
 import { SuccessModal } from "../SuccessModal";
 import { CancelConfirmModal } from "../CancelConfirmModal";
 import { DeclineOrderModal } from "../DeclineOrderModal";
@@ -54,22 +56,112 @@ function StatusBadge({ status }: { status: ManagedJob["status"] }) {
   );
 }
 
-export function MovingJobDetail({ job }: { job: ManagedJob }) {
+export function MovingJobDetail({ jobId }: { jobId: string }) {
+  const [job, setJob] = useState<ManagedJob | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState<
     "completed" | "cancel-confirm" | "cancel-form" | "cancelled" | null
   >(null);
+
+  const fetchJob = () =>
+    partnerJobsApi
+      .getJob(jobId)
+      .then(setJob)
+      .catch((err) => setLoadError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    fetchJob();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobId]);
+
+  const retryLoad = () => {
+    setLoading(true);
+    setLoadError(null);
+    fetchJob();
+  };
+
+  const downloadReceipt = () => {
+    setActionError(null);
+    partnerJobsApi
+      .getJobReceipt(jobId)
+      .then((receipt) => {
+        if (receipt?.url) {
+          window.open(receipt.url, "_blank", "noopener,noreferrer");
+        } else {
+          setActionError("The receipt is ready, but no download link was returned.");
+        }
+      })
+      .catch((err) => setActionError(getErrorMessage(err)));
+  };
+
+  const markCompleted = () => {
+    if (!job) return;
+    setBusy(true);
+    setActionError(null);
+    partnerJobsApi
+      .completeJob(job.id)
+      .then(() => {
+        setJob({ ...job, status: "completed" });
+        setModal("completed");
+      })
+      .catch((err) => setActionError(getErrorMessage(err)))
+      .finally(() => setBusy(false));
+  };
+
+  const cancelJob = (reason: string) => {
+    if (!job) return;
+    setBusy(true);
+    setActionError(null);
+    partnerJobsApi
+      .cancelJob(job.id, reason)
+      .then(() => {
+        setJob({ ...job, status: "cancelled" });
+        setModal("cancelled");
+      })
+      .catch((err) => {
+        setActionError(getErrorMessage(err));
+        setModal(null);
+      })
+      .finally(() => setBusy(false));
+  };
+
+  if (loading) {
+    return <p className="text-sm text-zinc-500">Loading job details…</p>;
+  }
+
+  if (loadError || !job) {
+    return (
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <FormError message={`Couldn't load this job. ${loadError ?? "It may not exist."}`} />
+        <button
+          type="button"
+          onClick={retryLoad}
+          className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   const payout = jobNetPayout(job.payment);
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <a href="/partner/dashboard/management" className="text-sm font-medium text-zinc-500 hover:text-zinc-700">
+        <Link href="/partner/dashboard/management" className="text-sm font-medium text-zinc-500 hover:text-zinc-700">
           ← Back
-        </a>
+        </Link>
         <span className="ml-2 text-lg font-bold uppercase tracking-wide text-zinc-900">
           Moving Job Details
         </span>
       </div>
+
+      {actionError && <FormError message={actionError} />}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -89,15 +181,17 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              disabled={busy}
               onClick={() => setModal("cancel-confirm")}
-              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
             >
               Cancel Order
             </button>
             <button
               type="button"
-              onClick={() => setModal("completed")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              disabled={busy}
+              onClick={markCompleted}
+              className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
             >
               <CheckCircle2 className="size-4" />
               Mark Order Completed
@@ -108,6 +202,7 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
         {job.status === "completed" && (
           <button
             type="button"
+            onClick={downloadReceipt}
             className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-5 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
           >
             <Download className="size-4" />
@@ -213,14 +308,16 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
           <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-100">
             <p className="text-lg font-bold text-zinc-900">Media Gallery</p>
             <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-              {Array.from({ length: job.mediaCount - 1 }).map((_, i) => (
+              {Array.from({ length: Math.max(job.mediaCount - 1, 0) }).map((_, i) => (
                 <div key={i} className="flex aspect-square items-center justify-center rounded-xl bg-zinc-100">
                   <Film className="size-4 text-zinc-300" />
                 </div>
               ))}
-              <div className="flex aspect-square items-center justify-center rounded-xl bg-zinc-200">
-                <PlayCircle className="size-6 text-zinc-500" />
-              </div>
+              {job.mediaCount > 0 && (
+                <div className="flex aspect-square items-center justify-center rounded-xl bg-zinc-200">
+                  <PlayCircle className="size-6 text-zinc-500" />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -354,11 +451,7 @@ export function MovingJobDetail({ job }: { job: ManagedJob }) {
       )}
 
       {modal === "cancel-form" && (
-        <DeclineOrderModal
-          title="Cancel Order"
-          onClose={() => setModal(null)}
-          onSubmit={() => setModal("cancelled")}
-        />
+        <DeclineOrderModal title="Cancel Order" onClose={() => setModal(null)} onSubmit={cancelJob} />
       )}
 
       {modal === "cancelled" && (

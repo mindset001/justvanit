@@ -3,16 +3,55 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, Locate, Truck } from "lucide-react";
-import type { MovingRequest } from "@/lib/movingRequests";
+import { partnerRequestsApi, type MovingRequest } from "@/lib/api/partnerRequests";
+import { getErrorMessage } from "@/lib/api/errors";
+import { FormError } from "@/components/ui/FormError";
 import { SuccessModal } from "../SuccessModal";
 import { ResubmitQuoteModal } from "../ResubmitQuoteModal";
 
 type ModalState = "accepted" | "quote-form" | "quote-submitted" | null;
 
-export function RequestListCard({ request }: { request: MovingRequest }) {
+export function RequestListCard({
+  request,
+  onActionSuccess,
+}: {
+  request: MovingRequest;
+  onActionSuccess: () => void;
+}) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalState>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const showActions = request.status !== "declined";
+
+  const accept = async () => {
+    setActionError(null);
+    setBusy(true);
+    try {
+      await partnerRequestsApi.acceptRequest(request.id);
+      setModal("accepted");
+      onActionSuccess();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitQuote = async (amount: string) => {
+    setActionError(null);
+    setBusy(true);
+    try {
+      await partnerRequestsApi.submitQuote(request.id, { amount: Number(amount) });
+      setModal("quote-submitted");
+      onActionSuccess();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      setModal(null);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="rounded-2xl bg-white ring-1 ring-zinc-100">
@@ -56,6 +95,12 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
             </>
           )}
         </div>
+
+        {actionError && (
+          <div className="mt-4">
+            <FormError message={actionError} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-b-2xl border-t border-zinc-100 bg-zinc-50 px-5 py-4">
@@ -70,15 +115,17 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
           <>
             <button
               type="button"
+              disabled={busy}
               onClick={() => setModal("quote-form")}
-              className="rounded-full border border-zinc-200 px-5 py-2 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
+              className="rounded-full border border-zinc-200 px-5 py-2 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Submit Quote
             </button>
             <button
               type="button"
-              onClick={() => setModal("accepted")}
-              className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              disabled={busy}
+              onClick={accept}
+              className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Accept
             </button>
@@ -94,12 +141,7 @@ export function RequestListCard({ request }: { request: MovingRequest }) {
         />
       )}
 
-      {modal === "quote-form" && (
-        <ResubmitQuoteModal
-          onClose={() => setModal(null)}
-          onSubmit={() => setModal("quote-submitted")}
-        />
-      )}
+      {modal === "quote-form" && <ResubmitQuoteModal onClose={() => setModal(null)} onSubmit={submitQuote} />}
 
       {modal === "quote-submitted" && (
         <SuccessModal

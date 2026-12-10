@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Calendar,
   CalendarClock,
   Clock,
   Film,
+  Loader2,
   Locate,
   MapPin,
   Package,
@@ -15,8 +17,9 @@ import {
   Truck,
   XCircle,
 } from "lucide-react";
-import type { MovingRequest } from "@/lib/movingRequests";
-import { netPayout } from "@/lib/movingRequests";
+import { partnerRequestsApi, netPayout, type MovingRequest } from "@/lib/api/partnerRequests";
+import { getErrorMessage } from "@/lib/api/errors";
+import { FormError } from "@/components/ui/FormError";
 import { SuccessModal } from "../SuccessModal";
 import { ResubmitQuoteModal } from "../ResubmitQuoteModal";
 import { DeclineOrderModal } from "../DeclineOrderModal";
@@ -42,22 +45,121 @@ function StatusBadge({ status }: { status: MovingRequest["status"] }) {
   );
 }
 
-export function MovingRequestDetail({ request }: { request: MovingRequest }) {
+export function MovingRequestDetail({ id }: { id: string }) {
+  const [request, setRequest] = useState<MovingRequest | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState<
     "accepted" | "decline-form" | "declined" | "quote-form" | "quote-submitted" | null
   >(null);
+
+  const fetchRequest = () =>
+    partnerRequestsApi
+      .getRequest(id)
+      .then(setRequest)
+      .catch((err) => setLoadError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    fetchRequest();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError(null);
+    fetchRequest();
+  };
+
+  const accept = async () => {
+    setActionError(null);
+    setBusy(true);
+    try {
+      await partnerRequestsApi.acceptRequest(id);
+      setModal("accepted");
+      fetchRequest();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const decline = async (reason: string) => {
+    setActionError(null);
+    setBusy(true);
+    try {
+      await partnerRequestsApi.declineRequest(id, { reason });
+      setModal("declined");
+      fetchRequest();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      setModal(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitQuote = async (amount: string) => {
+    setActionError(null);
+    setBusy(true);
+    try {
+      await partnerRequestsApi.submitQuote(id, { amount: Number(amount) });
+      setModal("quote-submitted");
+      fetchRequest();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      setModal(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-zinc-500">
+        <Loader2 className="size-4 animate-spin" />
+        Loading request…
+      </div>
+    );
+  }
+
+  if (loadError || !request) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Link href="/partner/dashboard/requests" className="text-sm font-medium text-zinc-500 hover:text-zinc-700">
+          ← Back
+        </Link>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormError message={`Couldn't load this request. ${loadError ?? "Not found."}`} />
+          <button
+            type="button"
+            onClick={retry}
+            className="shrink-0 self-start rounded-full border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 sm:self-auto"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const payout = netPayout(request.payment);
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <a href="/partner/dashboard/requests" className="text-sm font-medium text-zinc-500 hover:text-zinc-700">
+        <Link href="/partner/dashboard/requests" className="text-sm font-medium text-zinc-500 hover:text-zinc-700">
           ← Back
-        </a>
+        </Link>
         <span className="ml-2 text-lg font-bold uppercase tracking-wide text-zinc-900">
           Moving Request Details
         </span>
       </div>
+
+      {actionError && <FormError message={actionError} />}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -78,22 +180,25 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              disabled={busy}
               onClick={() => setModal("decline-form")}
-              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Decline Order
             </button>
             <button
               type="button"
+              disabled={busy}
               onClick={() => setModal("quote-form")}
-              className="rounded-full border border-zinc-200 px-5 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
+              className="rounded-full border border-zinc-200 px-5 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Resubmit Quote
             </button>
             <button
               type="button"
-              onClick={() => setModal("accepted")}
-              className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              disabled={busy}
+              onClick={accept}
+              className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Accept Order
             </button>
@@ -198,14 +303,16 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
           <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-100">
             <p className="text-lg font-bold text-zinc-900">Media Gallery</p>
             <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-              {Array.from({ length: request.mediaCount - 1 }).map((_, i) => (
+              {Array.from({ length: Math.max(request.mediaCount - 1, 0) }).map((_, i) => (
                 <div key={i} className="flex aspect-square items-center justify-center rounded-xl bg-zinc-100">
                   <Film className="size-4 text-zinc-300" />
                 </div>
               ))}
-              <div className="flex aspect-square items-center justify-center rounded-xl bg-zinc-200">
-                <PlayCircle className="size-6 text-zinc-500" />
-              </div>
+              {request.mediaCount > 0 && (
+                <div className="flex aspect-square items-center justify-center rounded-xl bg-zinc-200">
+                  <PlayCircle className="size-6 text-zinc-500" />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -293,9 +400,7 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
         />
       )}
 
-      {modal === "decline-form" && (
-        <DeclineOrderModal onClose={() => setModal(null)} onSubmit={() => setModal("declined")} />
-      )}
+      {modal === "decline-form" && <DeclineOrderModal onClose={() => setModal(null)} onSubmit={decline} />}
 
       {modal === "declined" && (
         <SuccessModal
@@ -305,9 +410,7 @@ export function MovingRequestDetail({ request }: { request: MovingRequest }) {
         />
       )}
 
-      {modal === "quote-form" && (
-        <ResubmitQuoteModal onClose={() => setModal(null)} onSubmit={() => setModal("quote-submitted")} />
-      )}
+      {modal === "quote-form" && <ResubmitQuoteModal onClose={() => setModal(null)} onSubmit={submitQuote} />}
 
       {modal === "quote-submitted" && (
         <SuccessModal

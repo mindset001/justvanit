@@ -11,7 +11,7 @@ export function CancelConfirmModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl">
         <div className="flex items-start justify-between">
           <p className="text-2xl font-bold text-zinc-900">Cancel Order</p>
           <button
