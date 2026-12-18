@@ -19,54 +19,21 @@ export type AdminOrder = {
   quote?: { estimated: number; resubmitted: number };
 };
 
-// Aggregate figures for the whole platform. The list only holds a sample of orders.
+// No backend endpoint exists yet; stays zeroed/empty until one does.
 export const ORDER_SUMMARY = {
-  total: { count: 300, previous: 250, change: "12.5%" },
-  completed: { count: 300, previous: 250, change: "12.5%" },
-  active: { count: 45, resubmitted: 5, change: "12.5%" },
-  earnings: { amount: 520000.25, higherBy: 2000, change: "12.5%" },
-  cancelled: { count: 12 },
+  total: { count: 0, previous: 0, change: "" },
+  completed: { count: 0, previous: 0, change: "" },
+  active: { count: 0, resubmitted: 0, change: "" },
+  earnings: { amount: 0, higherBy: 0, change: "" },
+  cancelled: { count: 0 },
 };
 
-const PARTNERS: OrderPartner[] = [
-  {
-    name: "Prime Mover Ltd",
-    avatar: "truck",
-    verified: true,
-    fullyInsured: true,
-    rating: 4.9,
-    email: "primemoverltd.outmail.uk",
-    phone: "+442 586 2794",
-  },
-  {
-    name: "Delly Moving Ltd",
-    avatar: "initials",
-    verified: true,
-    fullyInsured: true,
-    rating: 4.9,
-    email: "dellymovingltd@outlook.com",
-    phone: "+441 5985 55446",
-  },
-];
-
-// The second active order carries a resubmitted quote.
-const RESUBMITTED_ORDER_ID = "jv-88291-active-2";
-
-export const ADMIN_ORDERS: AdminOrder[] = MANAGED_JOBS.map((job, i) => {
-  const order: AdminOrder = {
-    job,
-    partner: PARTNERS[i % PARTNERS.length],
-    escrowStatus: "Payment Secured",
-    payment: job.payment,
-  };
-  return job.id === RESUBMITTED_ORDER_ID
-    ? {
-        ...order,
-        quote: { estimated: 420, resubmitted: 650 },
-        payment: { grossQuotedAmount: 650, platformFee: 40.8, insurancePremium: 5, vat: 25 },
-      }
-    : order;
-});
+export const ADMIN_ORDERS: AdminOrder[] = MANAGED_JOBS.map((job) => ({
+  job,
+  partner: { name: "", avatar: "initials", verified: false, fullyInsured: false, rating: 0, email: "", phone: "" },
+  escrowStatus: "",
+  payment: job.payment,
+}));
 
 export function getAdminOrder(id: string) {
   return ADMIN_ORDERS.find((o) => o.job.id === id);

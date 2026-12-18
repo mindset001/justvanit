@@ -12,7 +12,7 @@ import {
   type PeriodKey,
 } from "@/lib/adminReport";
 import { exportReport, type ExportFormat, type ReportTable } from "@/lib/reportExport";
-import { DEFAULT_DATA, EarningChart } from "../../partner/EarningChart";
+import { EarningChart } from "../../partner/EarningChart";
 import { AdminStatCard, TrendNote } from "../AdminStatCard";
 import { DemandServices } from "../DemandServices";
 import { MONTHLY_JOBS, MonthlyJobsChart } from "../MonthlyJobsChart";
@@ -20,12 +20,10 @@ import { DownloadMenu } from "./DownloadMenu";
 import { PeriodMenu } from "./PeriodMenu";
 import { ReportGenerator } from "./ReportGenerator";
 
+// No backend endpoint exists yet for admin-wide earning activity; stays empty until one does.
+const EARNINGS_SERIES: { date: string; value: number }[] = [];
+
 const money = (n: number) => `£ ${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const moneyTrend = (
-  <TrendNote vs={false}>
-    <span className="font-semibold text-emerald-500">+15%</span> Vs Last Week
-  </TrendNote>
-);
 
 export function ReportPage() {
   const [period, setPeriod] = useState<PeriodKey>("all");
@@ -61,7 +59,7 @@ export function ReportPage() {
         <div className="flex flex-wrap items-center gap-3">
           <PeriodMenu value={period} onChange={setPeriod} />
           <DownloadMenu
-            onSelect={(format) => download("All reports", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: DEFAULT_DATA }), format)}
+            onSelect={(format) => download("All reports", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: EARNINGS_SERIES }), format)}
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 text-base text-zinc-900 hover:bg-zinc-50"
           >
             <FileDown className="size-5" />
@@ -161,11 +159,11 @@ export function ReportPage() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_24rem]">
         <MonthlyJobsChart
-          actions={menu("Jobs by month", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: DEFAULT_DATA }).filter((t) => t.title === "Jobs by Month"))}
+          actions={menu("Jobs by month", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: EARNINGS_SERIES }).filter((t) => t.title === "Jobs by Month"))}
         />
         <DemandServices
           services={REPORT_DEMAND}
-          action={menu("Demand moving services", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: DEFAULT_DATA }).filter((t) => t.title === "Demand Moving Services"))}
+          action={menu("Demand moving services", buildOverviewTables({ monthly: MONTHLY_JOBS, earnings: EARNINGS_SERIES }).filter((t) => t.title === "Demand Moving Services"))}
         />
       </div>
 
@@ -181,19 +179,19 @@ export function ReportPage() {
             label={label}
             icon={HandCoins}
             value={money(value)}
-            sparkline
-            footer={moneyTrend}
             action={menu(label, [metricTable(label, [[`${label} (£)`, value]])])}
           />
         ))}
       </div>
 
       <EarningChart
+        data={EARNINGS_SERIES}
+        hasData={false}
         action={menu("Earning activity", [
           {
             title: "Earning Activity",
             columns: ["Date", "Earnings (£)"],
-            rows: DEFAULT_DATA.map((d) => [d.date, d.value]),
+            rows: EARNINGS_SERIES.map((d) => [d.date, d.value]),
           },
         ])}
       />

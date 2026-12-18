@@ -151,7 +151,8 @@ export function ProfileModal({
 
           <button
             type="submit"
-            className="mt-2 w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            disabled={!firstName.trim() || !lastName.trim() || !email.trim()}
+            className="mt-2 w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Submit
           </button>

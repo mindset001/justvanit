@@ -5,27 +5,12 @@ import { useState } from "react";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const Y_LABELS = [10000, 8000, 6000, 4000, 2000, 1000, 500, 0];
 
-export const DEFAULT_DATA = [
-  { date: "Jan 15, 2026", value: 350 },
-  { date: "Feb 15, 2026", value: 480 },
-  { date: "Mar 15, 2026", value: 4200 },
-  { date: "Apr 15, 2026", value: 1750 },
-  { date: "May 15, 2026", value: 3300 },
-  { date: "Jun 15, 2026", value: 2900 },
-  { date: "Jul 15, 2026", value: 4650 },
-  { date: "Aug 15, 2026", value: 1900 },
-  { date: "Sep 15, 2026", value: 3700 },
-  { date: "Oct 15, 2026", value: 3850 },
-  { date: "Nov 15, 2026", value: 1550 },
-  { date: "Dec 15, 2026", value: 3950 },
-];
-
 const CHART_W = 1100;
 const CHART_H = 260;
 const MAX_VALUE = 10000;
 
 export function EarningChart({
-  data = DEFAULT_DATA,
+  data = [],
   hasData = true,
   action,
 }: {

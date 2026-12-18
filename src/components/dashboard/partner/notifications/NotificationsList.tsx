@@ -23,7 +23,10 @@ export function NotificationsList() {
   const [markError, setMarkError] = useState<string | null>(null);
 
   const fetchNotifications = () =>
-    partnerNotificationsApi.getAll().then(setNotifications).catch((err) => setLoadError(getErrorMessage(err)));
+    partnerNotificationsApi
+      .getAll()
+      .then((res) => setNotifications(res?.notifications ?? []))
+      .catch((err) => setLoadError(getErrorMessage(err)));
 
   useEffect(() => {
     fetchNotifications();

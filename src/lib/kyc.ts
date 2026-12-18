@@ -28,12 +28,12 @@ export const KYC_STATUS_LABEL: Record<KycStatus, string> = {
   approved: "Approved",
 };
 
-// Aggregate figures for the whole partner base. The table below only holds a sample of partners.
+// No backend endpoint exists yet; stays zeroed until one does.
 export const KYC_SUMMARY = {
-  total: { count: 300, previous: 250, change: "12.5%" },
-  pending: { count: 45, resubmitted: 5, change: "12.5%" },
-  approved: { count: 243, previous: 180, change: "12.5%" },
-  rejected: { count: 12, flagged: 5 },
+  total: { count: 0, previous: 0, change: "" },
+  pending: { count: 0, resubmitted: 0, change: "" },
+  approved: { count: 0, previous: 0, change: "" },
+  rejected: { count: 0, flagged: 0 },
 };
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -72,35 +72,8 @@ export const createKycPartner = (
   ...overrides,
 });
 
-export const KYC_PARTNERS: KycPartner[] = [
-  createKycPartner("JVI09372", "Delly Moving Ltd", "pending", "2026-07-22", { email: "item8@gmail.com" }),
-  createKycPartner("JVI-7KD28202", "Delly Moving Ltd", "pending", "2026-07-23", {
-    email: "dellymovingltd@outlook.com",
-    phone: "+441 5985 55446",
-    houseRegNo: "JHandwd99w9wd4d",
-    flagged: true,
-  }),
-  createKycPartner("JVI09374", "Northway Removals", "declined", "2026-07-21", { flagged: false }),
-  createKycPartner("JVI09375", "Swift Haul Co", "resubmitted", "2026-07-20", {
-    services: ["Piano & Speciality Moving"],
-    operationalBound: ["London", "Kent"],
-    vehicles: ["Luton Van"],
-  }),
-  createKycPartner("JVI09376", "BlueLine Movers", "pending", "2026-07-19"),
-  createKycPartner("JVI09377", "Harbour & Sons", "pending", "2026-07-18", {
-    availability: week(["Monday", "Tuesday", "Thursday", "Friday"]),
-  }),
-  createKycPartner("JVI09378", "Kestrel Logistics", "pending", "2026-07-17"),
-  createKycPartner("JVI09379", "Oakwood Relocations", "approved", "2026-07-15"),
-  createKycPartner("JVI09380", "Pennine Vans", "approved", "2026-07-14"),
-  createKycPartner("JVI09381", "Rapid Rooms Ltd", "resubmitted", "2026-07-13", { flagged: true }),
-  createKycPartner("JVI09382", "Summit Moves", "pending", "2026-07-12"),
-  createKycPartner("JVI09383", "Tidy Transit", "declined", "2026-07-11", { flagged: true }),
-  createKycPartner("JVI09384", "Urban Lift", "approved", "2026-07-10"),
-  createKycPartner("JVI09385", "Vantage Removals", "pending", "2026-07-09"),
-  createKycPartner("JVI09386", "Westgate Movers", "approved", "2026-07-08"),
-  createKycPartner("JVI09387", "Yorkshire Carriers", "pending", "2026-07-07"),
-];
+// No backend endpoint exists yet; stays empty until one does.
+export const KYC_PARTNERS: KycPartner[] = [];
 
 export function getKycPartner(id: string) {
   return KYC_PARTNERS.find((p) => p.id === id);

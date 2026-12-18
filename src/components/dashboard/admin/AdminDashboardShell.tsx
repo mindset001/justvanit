@@ -35,8 +35,8 @@ export function AdminDashboardShell({
       router.replace(homePathFor(user.roles));
       return;
     }
-    // Signing out from inside the dashboard goes to plain /login; a direct visit remembers the page.
-    router.replace(wasSignedIn.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
+    // Signing out from inside the dashboard goes home; a direct, never-signed-in visit remembers the page.
+    router.replace(wasSignedIn.current ? "/" : `/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, allowed, user, router, pathname]);
 
   if (!isAuthDisabled() && (loading || !allowed)) return <div className="min-h-screen bg-zinc-50" />;

@@ -48,6 +48,7 @@ export function UpdateOperationalInfoModal({
       title="Update Operational Information"
       sectionTitle="Operation Information"
       description="Revise your company's operational details to enhance efficiency and streamline processes."
+      canSubmit={movingServices.length > 0 && vehicles.length > 0 && operationalBound.length > 0}
       onClose={onClose}
       onSubmit={() =>
         onSubmit({ movingServices, fleetSize: Number(fleetSize) || 0, vehicles, operationalBound })

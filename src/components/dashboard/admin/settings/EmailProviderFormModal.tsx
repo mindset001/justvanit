@@ -37,6 +37,14 @@ export function EmailProviderFormModal({
       description="This configures where real system emails (verification, password reset, notifications) are sent from. Changes take effect immediately."
       submitLabel={mode === "add" ? "Add Provider" : "Save Changes"}
       widthClass="max-w-md"
+      canSubmit={Boolean(
+        apiKey.trim() &&
+          authorizationHeaderKey.trim() &&
+          senderEmail.trim() &&
+          senderName.trim() &&
+          baseUrl.trim() &&
+          relativePath.trim()
+      )}
       onClose={onClose}
       onSubmit={() =>
         onSubmit({ provider, apiKey, authorizationHeaderKey, senderEmail, senderName, baseUrl, relativePath })

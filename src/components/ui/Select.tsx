@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
 export function Select({
@@ -17,13 +18,34 @@ export function Select({
   triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [rect, setRect] = useState<{ top: number; left: number; width: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    function updateRect() {
+      const trigger = rootRef.current;
+      if (!trigger) return;
+      const r = trigger.getBoundingClientRect();
+      setRect({ top: r.bottom + 8, left: r.left, width: r.width });
+    }
+
+    updateRect();
+    window.addEventListener("resize", updateRect);
+    window.addEventListener("scroll", updateRect, true);
+    return () => {
+      window.removeEventListener("resize", updateRect);
+      window.removeEventListener("scroll", updateRect, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      setOpen(false);
     }
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
@@ -44,23 +66,30 @@ export function Select({
         />
       </button>
 
-      {open && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-3xl bg-white pb-2 shadow-2xl shadow-black/20 ring-1 ring-zinc-100">
-          {options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                onChange(option);
-                setOpen(false);
-              }}
-              className="block w-full border-b border-zinc-100 px-6 py-4 text-left text-base text-zinc-900 hover:bg-zinc-50"
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      )}
+      {open &&
+        rect &&
+        createPortal(
+          <div
+            ref={panelRef}
+            style={{ position: "fixed", top: rect.top, left: rect.left, width: rect.width }}
+            className="z-50 max-h-[60vh] overflow-y-auto overflow-x-hidden rounded-3xl bg-white pb-2 shadow-2xl shadow-black/20 ring-1 ring-zinc-100"
+          >
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  onChange(option);
+                  setOpen(false);
+                }}
+                className="block w-full border-b border-zinc-100 px-6 py-4 text-left text-base text-zinc-900 hover:bg-zinc-50"
+              >
+                {option}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

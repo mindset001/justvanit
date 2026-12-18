@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { isAuthDisabled } from "@/lib/auth/roles";
+import { canAccessPartnerDashboard, homePathFor, isAuthDisabled } from "@/lib/auth/roles";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { PartnerTopbar } from "./PartnerTopbar";
 import SupportButtonIcon from "../../../../public/images/Button Icon.png";
@@ -21,18 +21,24 @@ export function PartnerDashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const wasSignedIn = useRef(false);
+  const allowed = isAuthDisabled() || (!!user && canAccessPartnerDashboard(user.roles));
 
   useEffect(() => {
     if (user) wasSignedIn.current = true;
   }, [user]);
 
   useEffect(() => {
-    if (isAuthDisabled() || loading || user) return;
-    // Signing out from inside the dashboard goes to plain /login; a direct visit remembers the page.
-    router.replace(wasSignedIn.current ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
-  }, [loading, user, router, pathname]);
+    if (isAuthDisabled() || loading || allowed) return;
+    if (user) {
+      // Signed in, but not as a partner: send them to their own dashboard.
+      router.replace(homePathFor(user.roles));
+      return;
+    }
+    // Signing out from inside the dashboard goes home; a direct, never-signed-in visit remembers the page.
+    router.replace(wasSignedIn.current ? "/" : `/login?next=${encodeURIComponent(pathname)}`);
+  }, [loading, allowed, user, router, pathname]);
 
-  if (!isAuthDisabled() && (loading || !user)) return <div className="min-h-screen bg-zinc-50" />;
+  if (!isAuthDisabled() && (loading || !allowed)) return <div className="min-h-screen bg-zinc-50" />;
 
   return (
     <div className="flex h-screen bg-zinc-50">

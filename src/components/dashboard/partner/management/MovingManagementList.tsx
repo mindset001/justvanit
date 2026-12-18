@@ -15,12 +15,15 @@ const TABS: { key: JobStatus; label: string }[] = [
   { key: "cancelled", label: "Declined & Cancel Jobs" },
 ];
 
+const PAGE_SIZE = 10;
+
 export function MovingManagementList({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
   const displayName = companyName ?? profile.name;
 
   const [tab, setTab] = useState<JobStatus>("active");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
   const [jobs, setJobs] = useState<ManagedJobSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +67,16 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
         j.to.toLowerCase().includes(q)
     );
   }, [jobs, tab, query, isSearching]);
+
+  const pageResetKey = `${tab}|${query}`;
+  const [lastPageResetKey, setLastPageResetKey] = useState(pageResetKey);
+  if (pageResetKey !== lastPageResetKey) {
+    setLastPageResetKey(pageResetKey);
+    setPage(0);
+  }
+
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const pagedResults = isSearching ? results : results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-6">
@@ -157,8 +170,8 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
           <p className="rounded-2xl bg-white p-8 text-center text-sm text-zinc-400 ring-1 ring-zinc-100">
             Loading jobs…
           </p>
-        ) : results.length ? (
-          results.map((job) => <JobListCard key={job.id} job={job} />)
+        ) : pagedResults.length ? (
+          pagedResults.map((job) => <JobListCard key={job.id} job={job} />)
         ) : (
           <p className="rounded-2xl bg-white p-8 text-center text-sm text-zinc-400 ring-1 ring-zinc-100">
             No jobs found.
@@ -171,21 +184,25 @@ export function MovingManagementList({ companyName }: { companyName?: string }) 
           <label className="flex items-center gap-2 text-sm text-zinc-500">
             Rows per page
             <span className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-zinc-700">
-              1
+              {PAGE_SIZE}
               <ChevronDown className="size-3.5 text-zinc-400" />
             </span>
           </label>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50"
+              disabled={page === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ChevronLeft className="size-4" />
               Previous
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50"
+              disabled={page >= pageCount - 1}
+              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+              className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
               <ChevronRight className="size-4" />

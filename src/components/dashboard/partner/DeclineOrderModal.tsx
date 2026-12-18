@@ -50,7 +50,8 @@ export function DeclineOrderModal({
 
           <button
             type="submit"
-            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={!reason.trim()}
+            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Submit
           </button>

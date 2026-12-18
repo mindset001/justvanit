@@ -1,22 +1,12 @@
 import { api } from "./client";
 
 // ============================================================================================
-// UNVERIFIED — every field name below is inferred, not confirmed against the live API.
-//
-// Both endpoints here are typed as a bare `object` (or bare array) in the live OpenAPI spec (no
-// real DTOs), and both require a valid partner bearer token even to see a validation error, so
-// there's no way to glean real field names without one (same situation as
-// src/lib/api/partnerAccount.ts - read that file's header for the full explanation).
-//
-// The dummy NotificationItem shape this replaces (src/lib/notifications.ts) was emoji/body-array
-// based and clearly hand-authored demo copy, not a plausible API response shape - this file
-// guesses a conventional REST notification shape instead (id/title/message/createdAt/isRead),
-// following the one confirmed casing convention across this API: plain camelCase.
-//
-// Per explicit user instruction, callers do NOT fall back to static/dummy data on failure -
-// unlike partnerAccount.ts, a wrong guess here surfaces as a real error, not a silent fallback.
-// Verify each shape against the live response once a real partner token is available, and
-// remove this notice once confirmed.
+// CONFIRMED 2026-12-17 against the live API with a real partner token (partner@test.com).
+// The list endpoint returns a wrapper object ({ notifications, unreadCount, totalCount }), not a
+// bare array as originally guessed - the array itself came back empty for this test account, so
+// the per-item fields (id/title/message/createdAt/isRead) are still an unconfirmed guess.
+// markRead's request body is still unconfirmed too (the live Swagger types it as a bare,
+// schema-less object).
 // ============================================================================================
 
 export type PartnerNotification = {
@@ -27,8 +17,14 @@ export type PartnerNotification = {
   isRead: boolean;
 };
 
+export type PartnerNotificationsResponse = {
+  notifications: PartnerNotification[];
+  unreadCount: number;
+  totalCount: number;
+};
+
 export const partnerNotificationsApi = {
-  getAll: () => api.getList<PartnerNotification>("/api/partner/notifications"),
+  getAll: () => api.get<PartnerNotificationsResponse>("/api/partner/notifications"),
 
   markRead: (notificationIds: string[]) =>
     api.put<void>("/api/partner/notifications/read", { notificationIds }),

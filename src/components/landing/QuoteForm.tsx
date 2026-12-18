@@ -245,7 +245,7 @@ export function QuoteForm() {
               <Field label="Moving From" required>
                 <input
                   type="text"
-                  placeholder="Zip Code or City"
+                  placeholder="Postcode or City"
                   value={form.movingFrom}
                   onChange={(e) => update("movingFrom", e.target.value)}
                   className={`${INPUT_CLASS} ${errorClass(showErrors && !form.movingFrom.trim())}`}
@@ -254,7 +254,7 @@ export function QuoteForm() {
               <Field label="Moving To" required>
                 <input
                   type="text"
-                  placeholder="Zip Code or City"
+                  placeholder="Postcode or City"
                   value={form.movingTo}
                   onChange={(e) => update("movingTo", e.target.value)}
                   className={`${INPUT_CLASS} ${errorClass(showErrors && !form.movingTo.trim())}`}

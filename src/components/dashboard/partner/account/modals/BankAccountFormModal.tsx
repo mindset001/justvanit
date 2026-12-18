@@ -52,6 +52,7 @@ export function BankAccountFormModal({
       title={mode === "add" ? "Add Pay Out Account" : "Edit Pay Out Account"}
       sectionTitle="Bank Information"
       description="Provide your Business / Company account details to process your payout"
+      canSubmit={Boolean(bankName && accountName.trim() && sortCode.trim() && accountNumber.trim())}
       onClose={onClose}
       onSubmit={() => onSubmit({ accountName, bankName, sortCode, accountNumber })}
     >

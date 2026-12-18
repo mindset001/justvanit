@@ -141,7 +141,8 @@ export function RecoveryFlow({
 
           <button
             type="submit"
-            className="mt-6 rounded-full bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            disabled={!email.trim()}
+            className="mt-6 rounded-full bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Submit
           </button>
@@ -151,7 +152,7 @@ export function RecoveryFlow({
   }
 
   return (
-    <Modal open onClose={onClose}>
+    <Modal open onClose={onClose} widthClass="max-w-xl">
       <h2 className="text-xl font-bold text-zinc-900">Recovery Tracking Code</h2>
       <p className="mt-1.5 text-sm text-zinc-500">
         Kindly answer some personal questions related to your moving.
@@ -173,7 +174,7 @@ export function RecoveryFlow({
           <input
             type="text"
             required
-            placeholder="Zip Code or City"
+            placeholder="Postcode or City"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
             className={INPUT_CLASS}
@@ -215,12 +216,12 @@ export function RecoveryFlow({
 
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-zinc-900">Select Your Property Type</span>
+            <span className="text-sm font-semibold text-zinc-900">Property Type</span>
             <Select
               value={propertyType}
               onChange={setPropertyType}
               options={PROPERTY_TYPES}
-              placeholder="Select property/Residenc..."
+              placeholder="Select Property Type"
               triggerClassName={`${INPUT_CLASS} ${errorClass(showErrors && !propertyType)}`}
             />
           </label>

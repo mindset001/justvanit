@@ -11,7 +11,6 @@ import {
   type ReportType,
 } from "@/lib/adminReport";
 import { MONTHLY_JOBS } from "../MonthlyJobsChart";
-import { DEFAULT_DATA } from "../../partner/EarningChart";
 import { exportReport, type ExportFormat } from "@/lib/reportExport";
 
 const TYPES: { key: ReportType; title: string; description: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -80,7 +79,7 @@ export function ReportGenerator({ onClose }: { onClose: () => void }) {
   const generate = () => {
     if (!datesValid) return setNotice("Choose a start date that is on or before the end date.");
     const typeTitle = TYPES.find((t) => t.key === type)?.title.replace("'s", "") ?? "Report";
-    const tables = buildReportTables(type, { maskPii, includePod }, { monthly: MONTHLY_JOBS, earnings: DEFAULT_DATA });
+    const tables = buildReportTables(type, { maskPii, includePod }, { monthly: MONTHLY_JOBS, earnings: [] });
     const ok = exportReport(
       format,
       `justvanit-${type}-report-${isoDate(new Date())}`,

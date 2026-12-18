@@ -6,8 +6,5 @@ export type Transaction = {
   date: string;
 };
 
-export const TRANSACTIONS: Transaction[] = [
-  { jobId: "JV-88291", type: "Escrow Held", amount: 520, status: "Successful", date: "22/01/25" },
-  { jobId: "JV-88291", type: "Payout", amount: 245, status: "Failed", date: "22/01/25" },
-  { jobId: "JV-88291", type: "Payout", amount: 135, status: "Successful", date: "22/01/25" },
-];
+// No backend endpoint exists yet; stays empty until one does.
+export const TRANSACTIONS: Transaction[] = [];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronDown, RefreshCw } from "lucide-react";
+import { Briefcase, CalendarDays, ChevronDown, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { StatCard } from "../StatCard";
 import { EarningChart } from "../EarningChart";
 import { TransactionsTable } from "./TransactionsTable";
@@ -11,7 +11,6 @@ import { partnerEarningsApi, type EarningActivityPoint, type EarningsSummary } f
 import { getErrorMessage } from "@/lib/api/errors";
 
 const money = (value: number) => `£ ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const changeLabel = (percent: number | null) => (percent === null ? "" : `${percent > 0 ? "+" : ""}${percent}%`);
 
 export function EarningsPage({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
@@ -81,36 +80,36 @@ export function EarningsPage({ companyName }: { companyName?: string }) {
       {summary && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            label="All Earnings"
-            value={money(summary.allEarnings)}
-            change={changeLabel(summary.changePercent)}
-            changeLabel="Vs Last Week"
-            icon={RefreshCw}
-            hasData={summary.changePercent !== null}
+            label="Total Earnings"
+            value={money(summary.totalEarnings)}
+            change=""
+            changeLabel=""
+            icon={Wallet}
+            hasData={false}
           />
           <StatCard
-            label="Total Net Earning"
-            value={money(summary.totalNetEarning)}
-            change={changeLabel(summary.changePercent)}
-            changeLabel="Vs Last Week"
-            icon={RefreshCw}
-            hasData={summary.changePercent !== null}
+            label="Total Actual Charges"
+            value={money(summary.totalActualCharges)}
+            change=""
+            changeLabel=""
+            icon={Receipt}
+            hasData={false}
           />
           <StatCard
-            label="Net Payout"
-            value={money(summary.netPayout)}
-            change={changeLabel(summary.changePercent)}
-            changeLabel="Vs Last Week"
-            icon={RefreshCw}
-            hasData={summary.changePercent !== null}
+            label="Completed Jobs"
+            value={String(summary.completedJobs)}
+            change=""
+            changeLabel=""
+            icon={Briefcase}
+            hasData={false}
           />
           <StatCard
-            label="Escrow Held"
-            value={money(summary.escrowHeld)}
-            change={changeLabel(summary.changePercent)}
-            changeLabel="Vs Last Week"
-            icon={RefreshCw}
-            hasData={summary.changePercent !== null}
+            label="Average Job Value"
+            value={money(summary.averageJobValue)}
+            change=""
+            changeLabel=""
+            icon={TrendingUp}
+            hasData={false}
           />
         </div>
       )}

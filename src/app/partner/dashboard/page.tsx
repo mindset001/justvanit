@@ -7,13 +7,10 @@ export const metadata: Metadata = {
   description: "Overview of your moving business on JustVanIt.",
 };
 
-export default async function PartnerDashboardPage(props: PageProps<"/partner/dashboard">) {
-  const searchParams = await props.searchParams;
-  const hasData = searchParams.empty !== "1";
-
+export default function PartnerDashboardPage() {
   return (
     <PartnerDashboardShell active="Overview">
-      <PartnerOverview hasData={hasData} />
+      <PartnerOverview />
     </PartnerDashboardShell>
   );
 }

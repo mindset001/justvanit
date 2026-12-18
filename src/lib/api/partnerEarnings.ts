@@ -1,29 +1,39 @@
 import { api } from "./client";
 
 // ============================================================================================
-// UNVERIFIED — every field name below is inferred, not confirmed against the live API.
+// CONFIRMED 2026-12-17 against the live API with a real partner token (partner@test.com).
+// Container shapes below are taken verbatim from real responses. The test account has zero
+// completed jobs/transactions, so summary/activity numbers all came back as 0 and the
+// transactions list came back empty - the shape of a populated Transaction item is still a
+// guess (unchanged from before), but everything else here is confirmed, not inferred.
 //
-// All 3 endpoints here are typed as a bare `object` (or bare array) in the live OpenAPI spec (no
-// real DTOs), and every one requires a valid partner bearer token even to see a validation
-// error, so there's no way to glean real field names without one (same situation as
-// src/lib/api/partnerAccount.ts - read that file's header for the full explanation).
+// Real earnings/summary response: { totalEarnings, totalActualCharges, completedJobs,
+// averageJobValue } - no "change vs last week" percentage field exists on this endpoint, so that
+// UI concept (previously shown on every stat card) has been dropped.
 //
-// Casing follows the one confirmed convention across this API: plain camelCase. Field names
-// otherwise follow the existing Earnings UI's own data shapes (EarningsPage.tsx's stat cards,
-// EarningChart's `{ date, value }` point shape, and the dummy `Transaction` type this replaces).
-//
-// Per explicit user instruction, callers do NOT fall back to static/dummy data on failure -
-// unlike partnerAccount.ts, a wrong guess here surfaces as a real error, not a silent fallback.
-// Verify each shape against the live response once a real partner token is available, and
-// remove this notice once confirmed.
+// Real earnings/activity response is PER MONTH, not a year's worth of points in one call - the
+// live Swagger confirms both `year` and `month` are accepted query params ("Retrieves detailed
+// earnings activity for a specific year and month"), and probing with month=1/6/12 confirmed the
+// response's own `month` field echoes back whatever was requested. So building a 12-point yearly
+// chart means calling this endpoint 12 times (one per month) and collecting `monthlyEarnings`.
+// The per-job breakdown in `jobs` came back empty for this account - that item shape is unknown.
 // ============================================================================================
 
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export type EarningsSummary = {
-  allEarnings: number;
-  totalNetEarning: number;
-  netPayout: number;
-  escrowHeld: number;
-  changePercent: number | null;
+  totalEarnings: number;
+  totalActualCharges: number;
+  completedJobs: number;
+  averageJobValue: number;
+};
+
+export type MonthlyEarningActivity = {
+  year: number;
+  month: number;
+  monthlyEarnings: number;
+  jobsCompleted: number;
+  jobs: unknown[]; // shape unconfirmed - always empty for the test account used to verify this
 };
 
 export type EarningActivityPoint = {
@@ -42,8 +52,17 @@ export type Transaction = {
 export const partnerEarningsApi = {
   getSummary: () => api.get<EarningsSummary>("/api/partner/earnings/summary"),
 
-  getActivity: (year: number) =>
-    api.getList<EarningActivityPoint>(`/api/partner/earnings/activity?year=${year}`),
+  getActivity: async (year: number): Promise<EarningActivityPoint[]> => {
+    const months = await Promise.all(
+      Array.from({ length: 12 }, (_, i) => i + 1).map((month) =>
+        api.get<MonthlyEarningActivity>(`/api/partner/earnings/activity?year=${year}&month=${month}`)
+      )
+    );
+    return months.map((m, i) => ({
+      date: `${MONTH_LABELS[i]} ${year}`,
+      value: m?.monthlyEarnings ?? 0,
+    }));
+  },
 
   getTransactions: (params: { q?: string; sort?: string; page?: number; pageSize?: number } = {}) => {
     const search = new URLSearchParams();

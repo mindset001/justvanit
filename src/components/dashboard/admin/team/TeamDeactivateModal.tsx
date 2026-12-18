@@ -54,7 +54,8 @@ export function TeamDeactivateModal({ onClose, onSend }: { onClose: () => void; 
 
           <button
             type="submit"
-            className="mt-8 w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            disabled={!reason.trim()}
+            className="mt-8 w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Send
           </button>

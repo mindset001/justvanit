@@ -56,7 +56,8 @@ export function ResubmitQuoteModal({
 
           <button
             type="submit"
-            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={!amount.trim()}
+            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Submit Quote
           </button>

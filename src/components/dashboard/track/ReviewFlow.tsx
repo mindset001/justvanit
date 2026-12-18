@@ -114,7 +114,7 @@ export function ReviewFlow({
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !text.trim()}
           className="rounded-full bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
         >
           {submitting ? "Submitting..." : "Submit Review"}

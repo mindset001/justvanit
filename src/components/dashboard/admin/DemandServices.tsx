@@ -1,11 +1,6 @@
 export type DemandService = { label: string; percent: number; color: string; amount?: number };
 
-const SERVICES: DemandService[] = [
-  { label: "Residential & Apartment Moving", percent: 45, color: "bg-green-500" },
-  { label: "Office & Commercial moving", percent: 25, color: "bg-blue-500" },
-  { label: "Piano & Speciality Moving", percent: 15, color: "bg-yellow-400" },
-  { label: "Heavy & Storage Moving", percent: 10, color: "bg-red-500" },
-];
+const SERVICES: DemandService[] = [];
 
 export function DemandServices({
   services = SERVICES,
@@ -23,6 +18,7 @@ export function DemandServices({
       <p className="mt-1 text-sm text-zinc-500">Breakdown of job orders by demands</p>
 
       <div className="mt-5 flex flex-col gap-5">
+        {services.length === 0 && <p className="text-sm text-zinc-400">No data available yet.</p>}
         {services.map(({ label, percent, color, amount }) => (
           <div key={label}>
             <div className="flex items-center justify-between gap-3 text-xs">

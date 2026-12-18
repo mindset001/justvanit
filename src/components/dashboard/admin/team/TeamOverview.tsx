@@ -142,7 +142,7 @@ export function TeamOverview({ hasData = true }: { hasData?: boolean }) {
         <AdminStatCard label="Deactivated Member" icon={UserX} value={String(count("deactivated"))} />
       </div>
 
-      {hasData ? <MemberTable members={members} /> : <EmptyState />}
+      {members.length > 0 ? <MemberTable members={members} /> : <EmptyState />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
-const CUSTOMERS = 12320;
-const PARTNERS = 3260;
-const TOTAL = 10428;
+const CUSTOMERS = 0;
+const PARTNERS = 0;
+const TOTAL = 0;
 
 export function TotalUsers() {
   return (

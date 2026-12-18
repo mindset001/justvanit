@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronDown, HandCoins, Truck, UserCheck, Users } from "lucide-react";
 import { EarningChart } from "../partner/EarningChart";
-import { AdminStatCard, TrendNote } from "./AdminStatCard";
+import { AdminStatCard } from "./AdminStatCard";
 import { MonthlyJobsChart } from "./MonthlyJobsChart";
 import { DemandServices } from "./DemandServices";
 import { TotalUsers } from "./TotalUsers";
@@ -27,70 +27,18 @@ export function AdminOverview() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <AdminStatCard
-          label="Total Customers"
-          icon={Users}
-          value="822"
-          badge="12.5%"
-          footer={<TrendNote>250 Last Month</TrendNote>}
-        />
-        <AdminStatCard
-          label="Total Partners"
-          icon={Users}
-          value="25"
-          badge="12.5%"
-          footer={<TrendNote>250 Last Month</TrendNote>}
-        />
-        <AdminStatCard
-          label="Total Jobs"
-          icon={Users}
-          value="300"
-          badge="12.5%"
-          footer={<TrendNote>250 Last Month</TrendNote>}
-        />
-        <AdminStatCard
-          label="Active Jobs"
-          icon={Truck}
-          value="8"
-          badge="12.5%"
-          badgeTone="blue"
-          highlight="indigo"
-          footer={<p className="text-[11px] text-zinc-500">5 New Order - Pending Acceptance</p>}
-        />
+        <AdminStatCard label="Total Customers" icon={Users} value="0" />
+        <AdminStatCard label="Total Partners" icon={Users} value="0" />
+        <AdminStatCard label="Total Jobs" icon={Users} value="0" />
+        <AdminStatCard label="Active Jobs" icon={Truck} value="0" />
         <AdminStatCard label="Declined & Cancel Jobs" icon={Truck} value="0" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminStatCard
-          label="Completed Jobs"
-          icon={Truck}
-          iconClassName="text-emerald-600"
-          value="300"
-          badge="12.5%"
-          badgeTone="green"
-          footer={<TrendNote>2 Last Month</TrendNote>}
-        />
-        <AdminStatCard
-          label="All Earnings"
-          icon={HandCoins}
-          value="£ 42,961.93"
-          sparkline
-          footer={<TrendNote vs={false}><span className="font-semibold text-emerald-500">+15%</span> Vs Last Week</TrendNote>}
-        />
-        <AdminStatCard
-          label="Total Payout"
-          icon={HandCoins}
-          value="£ 40,000.00"
-          sparkline
-          footer={<TrendNote vs={false}><span className="font-semibold text-emerald-500">+15%</span> Vs Last Week</TrendNote>}
-        />
-        <AdminStatCard
-          label="Escrow Held"
-          icon={UserCheck}
-          value="£ 2,960.00"
-          sparkline
-          footer={<TrendNote vs={false}><span className="font-semibold text-emerald-500">+15%</span> Vs Last Week</TrendNote>}
-        />
+        <AdminStatCard label="Completed Jobs" icon={Truck} iconClassName="text-emerald-600" value="0" />
+        <AdminStatCard label="All Earnings" icon={HandCoins} value="£ 0.00" />
+        <AdminStatCard label="Total Payout" icon={HandCoins} value="£ 0.00" />
+        <AdminStatCard label="Escrow Held" icon={UserCheck} value="£ 0.00" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_22rem]">
@@ -100,7 +48,7 @@ export function AdminOverview() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">
         <TotalUsers />
-        <EarningChart />
+        <EarningChart data={[]} hasData={false} />
       </div>
 
       <ActiveCustomersMap />

@@ -8,6 +8,7 @@ export function FormModalShell({
   description,
   submitLabel = "Submit",
   widthClass = "max-w-sm",
+  canSubmit = true,
   onClose,
   onSubmit,
   children,
@@ -17,6 +18,7 @@ export function FormModalShell({
   description: string;
   submitLabel?: string;
   widthClass?: string;
+  canSubmit?: boolean;
   onClose: () => void;
   onSubmit: () => void;
   children: React.ReactNode;
@@ -51,7 +53,8 @@ export function FormModalShell({
           {children}
           <button
             type="submit"
-            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            disabled={!canSubmit}
+            className="w-full rounded-full bg-indigo-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitLabel}
           </button>

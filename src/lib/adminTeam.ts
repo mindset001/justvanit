@@ -46,48 +46,10 @@ export const TEAM_ROLES: { name: string; permissions: string[] }[] = [
 
 export const DEFAULT_ROLE = TEAM_ROLES[0].name;
 
-const member = (
-  id: string,
-  name: string,
-  role: string,
-  activities: number,
-  status: TeamStatus,
-  joinedAt: string,
-  overrides: Partial<TeamMember> = {}
-): TeamMember => ({
-  id,
-  name,
-  email: `${name}@gmail.com`.replace(/\s+/g, "").toLowerCase(),
-  phone: "+234 903 872 4827",
-  role,
-  activities,
-  status,
-  joinedAt,
-  permissionCount: role === "Super Administrator" ? 34 : 12,
-  ...overrides,
-});
+// No backend endpoint exists yet; stays empty until one does.
+export const TEAM_MEMBERS: TeamMember[] = [];
 
-export const TEAM_MEMBERS: TeamMember[] = [
-  member("Unl0832b22", "Brim Khalid", "Super Administrator", 245, "active", "2026-06-14", { phone: "+234 904 873 2937" }),
-  member("Unl0832b23", "Amara Okafor", "Customer Support", 2134, "active", "2026-06-12"),
-  member("Unl0832b24", "Daniel Reid", "HR", 45, "inactive", "2026-06-10"),
-  member("Unl0832b25", "Chloe Bennett", "Manager", 51, "inactive", "2026-06-08"),
-  member("Unl0832b26", "Yusuf Bello", "Admin", 3, "deactivated", "2026-06-05"),
-  member("Unl0832b27", "Ife Adeyemi", "Customer Support", 812, "active", "2026-06-03"),
-  member("Unl0832b28", "Grace Turner", "Manager", 390, "active", "2026-06-01"),
-  member("Unl0832b29", "Noah Patel", "Admin", 128, "active", "2026-05-28"),
-  member("Unl0832b30", "Zara Ahmed", "HR", 77, "active", "2026-05-25"),
-  member("Unl0832b31", "Tomi Alade", "Customer Support", 19, "deactivated", "2026-05-20"),
-];
-
-// Until activity comes from the API, every team member shows the same log.
-export const TEAM_ACTIVITY: TeamActivity[] = [
-  { type: "Authorized Withdrawal", details: "Trans-21722", amount: "5", status: "Successful", date: "22/01/26" },
-  { type: "Support Ticket", details: "Tck-27u", amount: "Nil", status: "Completed", date: "22/01/26" },
-  { type: "Support Ticket", details: "Tck-27u", amount: "Nil", status: "Pending", date: "22/01/26" },
-  { type: "Authorized Withdrawal", details: "Trx983-81..", amount: "Nil", status: "Pending", date: "22/01/26" },
-  { type: "Sent Notification", details: "Notification", amount: "Nil", status: "Completed", date: "22/01/26" },
-];
+export const TEAM_ACTIVITY: TeamActivity[] = [];
 
 export function getTeamMember(id: string) {
   return TEAM_MEMBERS.find((m) => m.id === id);

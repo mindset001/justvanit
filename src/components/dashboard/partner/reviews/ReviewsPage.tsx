@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { CalendarDays, ChevronDown, Filter, Lightbulb, Star } from "lucide-react";
+import { CalendarDays, ChevronDown, Lightbulb, Star } from "lucide-react";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
 import { FormError } from "@/components/ui/FormError";
 import {
   partnerReviewsApi,
-  type ReviewMetric,
+  type GrowthTip,
+  type ReviewMetrics,
   type ReviewsSummary,
+  type ReviewTag,
 } from "@/lib/api/partnerReviews";
 import { getErrorMessage } from "@/lib/api/errors";
 
@@ -27,17 +28,24 @@ function RetryBanner({ message, onRetry }: { message: string; onRetry: () => voi
   );
 }
 
+const METRIC_ROWS: { key: keyof ReviewMetrics; label: string; suffix?: string }[] = [
+  { key: "totalJobs", label: "Total Jobs" },
+  { key: "ratedJobs", label: "Rated Jobs" },
+  { key: "completionRate", label: "Completion Rate", suffix: "%" },
+  { key: "averageCompletionTime", label: "Avg. Completion Time" },
+];
+
 export function ReviewsPage({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
   const displayName = companyName ?? profile.name;
 
   const [summary, setSummary] = useState<ReviewsSummary | null>(null);
   const [summaryError, setSummaryError] = useState<string | null>(null);
-  const [metrics, setMetrics] = useState<ReviewMetric[]>([]);
+  const [metrics, setMetrics] = useState<ReviewMetrics | null>(null);
   const [metricsError, setMetricsError] = useState<string | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<ReviewTag[]>([]);
   const [tagsError, setTagsError] = useState<string | null>(null);
-  const [growthTips, setGrowthTips] = useState<string[]>([]);
+  const [growthTips, setGrowthTips] = useState<GrowthTip[]>([]);
   const [growthTipsError, setGrowthTipsError] = useState<string | null>(null);
 
   const fetchSummary = () =>
@@ -91,10 +99,8 @@ export function ReviewsPage({ companyName }: { companyName?: string }) {
             <p className="text-sm text-zinc-500">Overall Ratings</p>
             <Star className="size-4 text-zinc-400" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-zinc-900">{summary ? summary.overallRating : "—"}</p>
+          <p className="mt-3 text-3xl font-bold text-zinc-900">{summary ? summary.averageRating : "—"}</p>
           <p className="mt-1.5 text-xs text-zinc-500">
-            {summary?.ranking != null && <span className="font-semibold text-emerald-500">↑ No. {summary.ranking}</span>}
-            {summary?.ranking != null && " Ranking · "}
             {summary ? `Based on ${summary.totalReviews.toLocaleString()} reviews` : "Not available yet"}
           </p>
         </div>
@@ -125,22 +131,17 @@ export function ReviewsPage({ companyName }: { companyName?: string }) {
             </div>
           )}
 
-          {!metricsError && !metrics.length && <p className="mt-5 text-sm text-zinc-400">No metrics available yet.</p>}
+          {!metricsError && !metrics && <p className="mt-5 text-sm text-zinc-400">No metrics available yet.</p>}
 
-          {metrics.length > 0 && (
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {metrics.map((metric) => (
-                <div key={metric.label}>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-zinc-500">{metric.label}</span>
-                    <span className="font-semibold text-zinc-900">{metric.score}/5</span>
-                  </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                    <div
-                      className="h-full rounded-full bg-indigo-600"
-                      style={{ width: `${(metric.score / 5) * 100}%` }}
-                    />
-                  </div>
+          {metrics && (
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {METRIC_ROWS.map(({ key, label, suffix }) => (
+                <div key={key}>
+                  <p className="text-sm text-zinc-500">{label}</p>
+                  <p className="mt-1 text-xl font-bold text-zinc-900">
+                    {metrics[key]}
+                    {suffix ?? ""}
+                  </p>
                 </div>
               ))}
             </div>
@@ -167,9 +168,9 @@ export function ReviewsPage({ companyName }: { companyName?: string }) {
           {!tagsError && !tags.length && <p className="mt-3 text-sm text-white/70">No highlights yet.</p>}
           {tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-white/15 px-4 py-1.5 text-sm text-white">
-                  &ldquo;{tag}&rdquo;
+              {tags.map((t) => (
+                <span key={t.tag} className="rounded-full bg-white/15 px-4 py-1.5 text-sm text-white">
+                  &ldquo;{t.tag}&rdquo; ({t.count})
                 </span>
               ))}
             </div>
@@ -188,7 +189,7 @@ export function ReviewsPage({ companyName }: { companyName?: string }) {
                   Couldn&apos;t load growth tips. {growthTipsError}
                 </p>
               ) : growthTips.length ? (
-                <p className="mt-1 text-sm leading-relaxed text-white/70">{growthTips[0]}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/70">{growthTips[0].tip}</p>
               ) : (
                 <p className="mt-1 text-sm leading-relaxed text-white/70">
                   No growth tips available yet.
@@ -197,47 +198,6 @@ export function ReviewsPage({ companyName }: { companyName?: string }) {
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <p className="text-2xl font-bold text-zinc-900">Customer Reviews</p>
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-        >
-          <Filter className="size-4 text-zinc-400" />
-          Filter
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        {summary?.reviews.map((review, i) => (
-          <div key={i} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-100">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-zinc-100">
-                  <Image src={review.customerPhotoUrl} alt={review.customerName} fill sizes="36px" className="object-cover" />
-                </span>
-                <p className="text-sm font-semibold text-zinc-900">{review.customerName}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="flex items-center gap-0.5">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <Star
-                      key={j}
-                      className={`size-4 ${j < Math.round(review.rating) ? "fill-amber-400 text-amber-400" : "text-zinc-200"}`}
-                    />
-                  ))}
-                </div>
-                <span className="text-sm text-zinc-500">{review.rating} rating</span>
-              </div>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">{review.text}</p>
-          </div>
-        ))}
-        {summary && summary.reviews.length === 0 && (
-          <p className="text-sm text-zinc-400">No reviews yet.</p>
-        )}
       </div>
     </div>
   );

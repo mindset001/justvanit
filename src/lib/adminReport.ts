@@ -18,29 +18,24 @@ export const PERIODS: { key: PeriodKey; label: string; days: number | null }[] =
   { key: "1y", label: "Last 1 Year", days: 365 },
 ];
 
-// Aggregate figures for the whole platform; the same numbers feed the cards and the exports.
+// No backend endpoint exists yet; stays zeroed until one does.
 export const REPORT_STATS = {
-  totalUsers: { value: 847, change: "0.5%", previous: "4+" },
-  customers: { value: 822, change: "12.5%", previous: "25+" },
-  partners: { value: 25, change: "0.00%", previous: "0" },
-  team: { value: 15 },
-  totalJobs: { value: 432, change: "0.7%", previous: "4+" },
-  completed: { value: 381, change: "12.5%", previous: "2" },
-  active: { value: 32, change: "12.5%", pending: 5 },
-  declined: 7,
-  cancelled: 12,
-  earnings: 42961.93,
-  profit: 2961.93,
-  payout: 37040,
-  escrow: 2960,
+  totalUsers: { value: 0, change: "", previous: "" },
+  customers: { value: 0, change: "", previous: "" },
+  partners: { value: 0, change: "", previous: "" },
+  team: { value: 0 },
+  totalJobs: { value: 0, change: "", previous: "" },
+  completed: { value: 0, change: "", previous: "" },
+  active: { value: 0, change: "", pending: 0 },
+  declined: 0,
+  cancelled: 0,
+  earnings: 0,
+  profit: 0,
+  payout: 0,
+  escrow: 0,
 };
 
-export const REPORT_DEMAND = [
-  { label: "Residential & Apartment Moving", percent: 45, color: "bg-green-500", amount: 19332 },
-  { label: "Office & Commercial moving", percent: 30, color: "bg-blue-500", amount: 12888 },
-  { label: "Piano & Speciality Moving", percent: 15, color: "bg-yellow-400", amount: 6444 },
-  { label: "Heavy & Storage Moving", percent: 10, color: "bg-red-500", amount: 4296 },
-];
+export const REPORT_DEMAND: { label: string; percent: number; color: string; amount: number }[] = [];
 
 // ---- Building the tables that get exported --------------------------------------------------
 
@@ -186,12 +181,8 @@ export function rangeDates(range: Exclude<RangeKey, "custom">, now = new Date())
   return { start: isoDate(start), end: isoDate(end) };
 }
 
-const RECORDS_PER_DAY: Record<ReportType, number> = { user: 164, job: 210, finance: 96 };
-
-export function estimateReport(type: ReportType, start: string, end: string) {
-  const days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000));
-  const records = Number.isFinite(days) ? days * RECORDS_PER_DAY[type] : 0;
-  const kb = records * 0.7;
-  return { records, size: kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB` };
+// No backend endpoint exists yet to size an export; stays zeroed until one does.
+export function estimateReport(_type: ReportType, _start: string, _end: string) {
+  return { records: 0, size: "0 KB" };
 }
 

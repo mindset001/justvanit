@@ -1,53 +1,51 @@
 import { api } from "./client";
 
 // ============================================================================================
-// UNVERIFIED — every field name below is inferred, not confirmed against the live API.
+// CONFIRMED 2026-12-17 against the live API with a real partner token (partner@test.com).
 //
-// All 4 endpoints here are typed as a bare `object` in the live OpenAPI spec (no real DTOs), and
-// every one requires a valid partner bearer token even to see a validation error, so there's no
-// way to glean real field names without one (same situation as src/lib/api/partnerAccount.ts -
-// read that file's header for the full explanation).
+// Real reviews/summary response: { averageRating, totalReviews } - no ranking field, and no list
+// of individual reviews. This was the "least confident guess" flagged earlier, and it was wrong
+// in exactly that way: none of these 4 endpoints returns per-review data (customer name, text,
+// individual rating) - only aggregates. The "Customer Reviews" list UI that used to read
+// summary.reviews has been removed since there is nothing to back it.
 //
-// Casing follows the one confirmed convention across this API: plain camelCase. Field names
-// otherwise follow the existing Reviews UI's own data shapes (ReviewsPage.tsx's Overall Ratings
-// card, Performance Metrics bars, Top Highlights tags, Growth Tip card, and the dummy `Review`
-// type this replaces).
+// Real reviews/metrics response is a single object ({ totalJobs, ratedJobs, completionRate,
+// averageCompletionTime }), not a list of { label, score } bars as originally guessed.
 //
-// "summary" is assumed to carry both the aggregate overview (rating/ranking/count) AND the list
-// of individual customer reviews, since none of the other 3 endpoints is list-shaped - this is
-// the least-confident guess of the four and the most likely to need correcting.
-//
-// Per explicit user instruction, callers do NOT fall back to static/dummy data on failure -
-// unlike partnerAccount.ts, a wrong guess here surfaces as a real error, not a silent fallback.
-// Verify each shape against the live response once a real partner token is available, and
-// remove this notice once confirmed.
+// Real reviews/tags items are { tag, count } objects, not bare strings.
+// Real reviews/growth-tips items are { tip, category } objects, not bare strings.
+// All 4 container shapes are confirmed; tags/growth-tips even came back with real non-zero
+// sample content for this test account, not just zeros.
 // ============================================================================================
 
-export type ReviewItem = {
-  customerName: string;
-  customerPhotoUrl: string;
-  rating: number;
-  text: string;
-};
-
 export type ReviewsSummary = {
-  overallRating: number;
-  ranking: number | null;
+  averageRating: number;
   totalReviews: number;
-  reviews: ReviewItem[];
 };
 
-export type ReviewMetric = {
-  label: string;
-  score: number;
+export type ReviewMetrics = {
+  totalJobs: number;
+  ratedJobs: number;
+  completionRate: number;
+  averageCompletionTime: number;
+};
+
+export type ReviewTag = {
+  tag: string;
+  count: number;
+};
+
+export type GrowthTip = {
+  tip: string;
+  category: string;
 };
 
 export const partnerReviewsApi = {
   getSummary: () => api.get<ReviewsSummary>("/api/partner/reviews/summary"),
 
-  getMetrics: () => api.getList<ReviewMetric>("/api/partner/reviews/metrics"),
+  getMetrics: () => api.get<ReviewMetrics>("/api/partner/reviews/metrics"),
 
-  getTags: () => api.getList<string>("/api/partner/reviews/tags"),
+  getTags: () => api.getList<ReviewTag>("/api/partner/reviews/tags"),
 
-  getGrowthTips: () => api.getList<string>("/api/partner/reviews/growth-tips"),
+  getGrowthTips: () => api.getList<GrowthTip>("/api/partner/reviews/growth-tips"),
 };
