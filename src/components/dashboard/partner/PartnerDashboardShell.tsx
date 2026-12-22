@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { canAccessPartnerDashboard, homePathFor, isAuthDisabled } from "@/lib/auth/roles";
+import { homePathFor, isAuthDisabled, isPartner } from "@/lib/auth/roles";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { PartnerTopbar } from "./PartnerTopbar";
 import SupportButtonIcon from "../../../../public/images/Button Icon.png";
@@ -21,7 +21,7 @@ export function PartnerDashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const wasSignedIn = useRef(false);
-  const allowed = isAuthDisabled() || (!!user && canAccessPartnerDashboard(user.roles));
+  const allowed = isAuthDisabled() || (!!user && isPartner(user.roles));
 
   useEffect(() => {
     if (user) wasSignedIn.current = true;

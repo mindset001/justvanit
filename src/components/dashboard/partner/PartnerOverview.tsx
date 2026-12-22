@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Loader2, Sparkles, Truck, Wallet } from "lucide-react";
+import { Activity, CalendarDays, ChevronDown, Loader2, Sparkles, Truck, Wallet } from "lucide-react";
 import { SetupBanner } from "./SetupBanner";
 import { StatCard } from "./StatCard";
 import { EarningChart } from "./EarningChart";
 import { JobRequestCard } from "./JobRequestCard";
-import { RecentActivity } from "./RecentActivity";
+import { RecentActivity, type ActivityItem } from "./RecentActivity";
 import { usePartnerProfile } from "@/lib/auth/usePartnerProfile";
-import { partnerEarningsApi, type EarningActivityPoint, type EarningsSummary } from "@/lib/api/partnerEarnings";
-import { partnerReviewsApi, type ReviewsSummary } from "@/lib/api/partnerReviews";
-import { partnerRequestsApi, type MovingRequest } from "@/lib/api/partnerRequests";
-import { partnerJobsApi, type ManagedJobSummary } from "@/lib/api/partnerJobs";
+import {
+  partnerOverviewApi,
+  type OverviewEarningsActivity,
+  type OverviewRecentRequest,
+  type OverviewSummary,
+} from "@/lib/api/partnerOverview";
 import { getErrorMessage } from "@/lib/api/errors";
 import { FormError } from "@/components/ui/FormError";
 
@@ -23,28 +25,32 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
   const profile = usePartnerProfile();
   const displayName = companyName ?? profile.name;
 
-  const [earnings, setEarnings] = useState<EarningsSummary | null>(null);
-  const [reviews, setReviews] = useState<ReviewsSummary | null>(null);
-  const [requests, setRequests] = useState<MovingRequest[]>([]);
-  const [jobs, setJobs] = useState<ManagedJobSummary[]>([]);
-  const [activity, setActivity] = useState<EarningActivityPoint[]>([]);
+  const [summary, setSummary] = useState<OverviewSummary | null>(null);
+  const [earningsActivity, setEarningsActivity] = useState<OverviewEarningsActivity | null>(null);
+  const [recentRequests, setRecentRequests] = useState<OverviewRecentRequest[]>([]);
+  const [activityItems, setActivityItems] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchAll = () => {
     Promise.all([
-      partnerEarningsApi.getSummary(),
-      partnerReviewsApi.getSummary(),
-      partnerRequestsApi.getRequests(),
-      partnerJobsApi.getJobs(),
-      partnerEarningsApi.getActivity(new Date().getFullYear()),
+      partnerOverviewApi.getSummary(),
+      partnerOverviewApi.getEarningsActivity(new Date().getFullYear()),
+      partnerOverviewApi.getRecentRequests(3),
+      partnerOverviewApi.getRecentActivity(5),
     ])
-      .then(([earningsSummary, reviewsSummary, requestList, jobList, activityPoints]) => {
-        setEarnings(earningsSummary);
-        setReviews(reviewsSummary);
-        setRequests(requestList);
-        setJobs(jobList);
-        setActivity(activityPoints);
+      .then(([summaryRes, activityRes, requestsRes, activityFeed]) => {
+        setSummary(summaryRes);
+        setEarningsActivity(activityRes);
+        setRecentRequests(requestsRes);
+        setActivityItems(
+          activityFeed.map((item) => ({
+            icon: Activity,
+            title: item.title ?? "Activity",
+            description: item.description ?? "",
+            time: item.timestamp ?? "",
+          }))
+        );
       })
       .catch((err) => setLoadError(getErrorMessage(err)))
       .finally(() => setLoading(false));
@@ -60,8 +66,11 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
     fetchAll();
   };
 
-  const activeJobs = useMemo(() => jobs.filter((j) => j.status === "active").length, [jobs]);
-  const showSetupBanner = !loading && !loadError && jobs.length === 0 && requests.length === 0;
+  const chartData = (earningsActivity?.monthlyData ?? []).map((m) => ({
+    date: `${m.monthName} ${earningsActivity?.year ?? ""}`.trim(),
+    value: m.earnings,
+  }));
+  const showSetupBanner = !loading && !loadError && summary?.completedJobs === 0 && recentRequests.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -100,15 +109,15 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="All Earnings"
-          value={earnings ? money(earnings.totalEarnings) : "£ 0.00"}
+          value={summary ? money(summary.totalEarnings) : "£ 0.00"}
           change=""
           changeLabel=""
           icon={Wallet}
           hasData={false}
         />
         <StatCard
-          label="Total Jobs"
-          value={String(jobs.length)}
+          label="Completed Jobs"
+          value={String(summary?.completedJobs ?? 0)}
           change=""
           changeLabel=""
           icon={Truck}
@@ -116,7 +125,7 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
         />
         <StatCard
           label="Active Jobs"
-          value={String(activeJobs)}
+          value={String(summary?.activeJobs ?? 0)}
           change=""
           changeLabel=""
           icon={Truck}
@@ -124,7 +133,7 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
         />
         <StatCard
           label="Ratings"
-          value={reviews ? reviews.averageRating.toFixed(1) : "0.0"}
+          value={summary ? summary.averageRating.toFixed(1) : "0.0"}
           change=""
           changeLabel=""
           icon={Sparkles}
@@ -132,7 +141,7 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
         />
       </div>
 
-      <EarningChart data={activity} hasData={activity.length > 0} />
+      <EarningChart data={chartData} hasData={chartData.some((p) => p.value > 0)} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div>
@@ -151,16 +160,16 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
                 <Loader2 className="size-4 animate-spin" />
                 Loading requests…
               </div>
-            ) : requests.length ? (
-              requests.slice(0, 3).map((request) => (
+            ) : recentRequests.length ? (
+              recentRequests.map((request, i) => (
                 <JobRequestCard
-                  key={request.id}
+                  key={request.id ?? i}
                   job={{
-                    trackingId: request.trackingId,
-                    date: request.date,
-                    from: request.from,
-                    to: request.to,
-                    price: money(request.quotedPrice ?? request.estimatedPrice),
+                    trackingId: request.trackingId ?? "—",
+                    date: request.date ?? "—",
+                    from: request.from ?? "—",
+                    to: request.to ?? "—",
+                    price: request.estimatedPrice !== undefined ? money(request.estimatedPrice) : "—",
                   }}
                 />
               ))
@@ -172,7 +181,7 @@ export function PartnerOverview({ companyName }: { companyName?: string }) {
           </div>
         </div>
 
-        <RecentActivity />
+        <RecentActivity items={activityItems} />
       </div>
     </div>
   );

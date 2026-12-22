@@ -163,7 +163,15 @@ export function PartnerForm() {
       );
       router.push("/login");
     } catch (err) {
-      setSubmitError(getErrorMessage(err));
+      const message = getErrorMessage(err);
+      // The backend crashes with a raw NullReferenceException message instead of a clean
+      // validation error when the email is already registered to a partner account - confirmed
+      // live. Show something a user can actually act on instead of the internal error text.
+      setSubmitError(
+        message.toLowerCase().includes("object reference")
+          ? "This email is already registered. Please sign in instead, or use a different email address."
+          : message
+      );
     } finally {
       setSubmitting(false);
     }
